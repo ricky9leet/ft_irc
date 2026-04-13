@@ -1,0 +1,30 @@
+#pragma once
+
+#include <map>
+#include <algorithm>
+#include <vector>
+#include <iostream>
+#include <string>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <netinet/in.h>
+#include "Client.hpp"
+#include <errno.h>
+
+using namespace std;
+
+class Server {
+	private:
+		int	listen_fd;
+		int	port;
+		string  password;
+		// map<int, Client> clients;
+		// vector<struct pollfds> poll_fds;
+	public:
+		Server(int port, string password);
+		~Server();
+		void    run();
+		void	init();
+		void	acceptClient(int fd);
+		void	removeClient(int fd);
+};

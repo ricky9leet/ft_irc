@@ -1,0 +1,49 @@
+#local
+server/docs.txt
+
+# Build artifacts
+local/
+build/
+bin/
+obj/
+out/
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+
+# C/C++ generated files
+*.dSYM/
+*.gcda
+*.gcno
+*.gcov
+*.stackdump
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Logs
+*.log
+
+# Environment/config (local only)
+.env
+.env.*
+!.env.example
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
