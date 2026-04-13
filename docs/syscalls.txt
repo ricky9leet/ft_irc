@@ -1,0 +1,33 @@
+# Syscalls cheat sheet (from subject):
+- socket → creates a communication endpoint (TCP/UDP socket).
+- close → closes a file descriptor (including sockets).
+- setsockopt → configures socket options (reuse addr, timeout, etc.).
+- getsockname → gets the local address bound to a socket.
+- getprotobyname → retrieves protocol entry (like TCP/UDP) from system database.
+- gethostbyname → resolves hostname to IP address (legacy DNS resolver).
+- getaddrinfo → modern hostname/IP resolution (IPv4/IPv6, preferred API).
+- freeaddrinfo → frees memory allocated by getaddrinfo.
+- bind → assigns a local IP/port to a socket.
+- connect → initiates a connection to a remote socket.
+- listen → marks socket as passive, ready to accept connections.
+- accept → accepts an incoming client connection.
+- htons → converts 16-bit number from host to network byte order.
+- htonl → converts 32-bit number from host to network byte order.
+- ntohs → converts 16-bit number from network to host byte order.
+- ntohl → converts 32-bit number from network to host byte order.
+- inet_addr → converts IPv4 string to binary format (deprecated).
+- inet_ntoa → converts IPv4 binary address to string (legacy).
+- inet_ntop → converts IP (IPv4/IPv6) binary to readable string (modern).
+- send → sends data through a connected socket.
+- recv → receives data from a socket.
+- signal → sets a simple handler for a signal.
+- sigaction → advanced way to define signal handlers.
+- sigemptyset → initializes an empty signal set.
+- sigfillset → fills a signal set with all signals.
+- sigaddset → adds a signal to a signal set.
+- sigdelset → removes a signal from a signal set.
+- sigismember → checks if a signal is in a set.
+- lseek → moves file read/write offset.
+- fstat → gets file information from file descriptor.
+- fcntl → controls file descriptor properties (non-blocking, flags).
+- poll → waits for events on multiple file descriptors (I/O multiplexing).
