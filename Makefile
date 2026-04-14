@@ -1,10 +1,10 @@
 CPP     = c++
 RM      = rm -rf
-FLAGS   = -Wall -Wextra -Werror -std=c++98
-SRC     = #3mer ajemi
+FLAGS   = # -Wall -Wextra -Werror -std=c++98
+SRC     = server/Server.cpp server/main.cpp
 OBJ     = $(SRC:.cpp=.o)
 NAME    = ircserv
-HEADERS = #3mer ajemi
+HEADERS = server/Server.hpp 
 
 all: $(NAME)
 
