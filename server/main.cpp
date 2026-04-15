@@ -3,8 +3,9 @@
 
 int main(){
     try {
-        Server a(8080, "as");
+        Server a(8081, "as");
         a.init();
+        a.run();
     }
     catch (const std::exception& e) {
         std::cout << e.what() << std::endl;

@@ -1,0 +1,143 @@
+LINE-BY-LINE EXPLANATION OF Server::init() CODE
+===============================================
+
+1. listen_fd = socket(AF  _INET, SOCK_STREAM, 0);
+   - Creates a new socket and returns a file descriptor (an integer) to reference it.
+   - Why: We need a socket to communicate over the network. It's our endpoint for network communication.
+   
+   ARGUMENT BREAKDOWN:
+   - AF_INET (Address Family):
+     * What: Specifies the protocol family.
+     * Options: AF_INET (IPv4), AF_INET6 (IPv6), AF_UNIX (local sockets), AF_PACKET (raw network)
+     * Why IPv4: Most commonly used for internet communication. AF_INET6 if you need IPv6 support.
+   
+   - SOCK_STREAM (Socket Type):
+     * What: Specifies the type of communication.
+     * Options: SOCK_STREAM (TCP - reliable, ordered, connection-based), SOCK_DGRAM (UDP - unreliable, fast)
+     * Why TCP: We need reliable message delivery for IRC. All data arrives in order without loss.
+     * TCP ensures no data loss, automatic retransmission, and ordered delivery at the cost of speed.
+   
+   - 0 (Protocol):
+     * What: Specifies the protocol. 0 means "let the OS choose based on the family and type".
+     * Options: 0 (automatic), IPPROTO_TCP (explicit), IPPROTO_SCTP (stream control), etc.
+     * Why 0 is used here: SOCK_STREAM ALREADY determines TCP. So passing 0 is redundant but harmless.
+     * The truth: You could write IPPROTO_TCP instead of 0, and it would be identical in behavior.
+     * Why this parameter exists: Historical socket API design. For most combinations (AF_INET + SOCK_STREAM),
+       there's only one protocol (TCP), making the third parameter unnecessary. However, it exists for:
+       - Rare cases where multiple protocols share a family+type combination
+       - Explicitness in code (IPPROTO_TCP is more readable than 0 to some programmers)
+       - Advanced networking (e.g., SCTP also uses AF_INET + SOCK_STREAM)
+     * Practical takeaway: For standard TCP sockets, 0 and IPPROTO_TCP are functionally identical.
+
+2. if (listen_fd < -1)
+       throw runtime_error("socket: unable to create socket");
+   - Checks if socket creation failed. 
+   - socket() returns -1 on error, so this should be if (listen_fd < 0).
+   - If failed, throws a runtime error.
+
+3. int opt = 1;
+   - Declares and initializes an integer variable opt to 1.
+   - Used to set socket options.
+
+4. setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+   - Configures socket behavior by setting options. Essential for fine-tuning how the socket operates.
+   - Why: We need to prevent "Address already in use" errors during server restarts.
+   
+   ARGUMENT BREAKDOWN:
+   - listen_fd (Socket Descriptor):
+     * What: The socket we want to configure.
+     * Why: Each socket needs individual configuration.
+
+   - SOL_SOCKET (Option Level):
+     * What: Specifies which layer of the network stack to configure.
+     * Options: SOL_SOCKET (general socket options), IPPROTO_TCP (TCP-specific), IPPROTO_IP (IP-specific)
+     * Why SOL_SOCKET: We're setting a general socket behavior, not TCP or IP specific.
+   
+   - SO_REUSEADDR (Socket Option):
+     * What: Allows binding to an address in TIME_WAIT state (connection gracefully closing).
+     * Options: SO_REUSEADDR, SO_REUSEPORT, SO_KEEPALIVE, SO_BROADCAST, SO_LINGER, etc.
+     * Why SO_REUSEADDR: After your server crashes or restarts, the OS keeps the port in TIME_WAIT (30-120 sec).
+       This prevents "Address already in use" errors. Critical for rapid server development/testing restarts.
+   
+   - &opt (Option Value):
+     * What: Pointer to the value to set.
+     * Options: Can point to int, struct, or other data types depending on the option.
+     * Why pointer: Allows passing by reference, and the function needs to read multiple bytes.
+   
+   - sizeof(opt) (Value Size):
+     * What: The size in bytes of the value being passed.
+     * Why: Tells the kernel how many bytes to read from &opt (safety check).
+
+5. sockaddr_in addr;
+   - Declares a variable addr of type sockaddr_in.
+   - sockaddr_in is a structure for IPv4 addresses.
+
+6. addr.sin_family = AF_INET;
+   - Sets the address family to IPv4.
+
+7. addr.sin_port = htons(port);
+   - Converts the port number to network byte order and assigns it to the address structure.
+   - Why conversion: Different computer architectures use different byte orderings (endianness).
+     Network protocols standardize on "Big-Endian" (network byte order).
+   
+   DETAILED EXPLANATION:
+   - htons() = "Host TO Network Short"
+     * What: Converts a 16-bit unsigned integer from host byte order to network byte order.
+     * Why needed: Your machine might be little-endian (x86-64), but the network uses big-endian.
+     * Example: Port 8080 (0x1F90) on a little-endian system becomes 0x901F in big-endian.
+   
+   - Alternatives:
+     * htons() for 16-bit values (ports)
+     * htonl() for 32-bit values (IP addresses)
+     * ntohl(), ntohs() - reverse direction (network to host)
+
+8. addr.sin_addr.s_addr = INADDR_ANY;
+   - Sets the IP address to INADDR_ANY.
+   - INADDR_ANY allows the server to accept connections on any network interface.
+
+9. if (bind(listen_fd, (sockaddr*)&addr, sizeof(addr)) < 0)
+       throw runtime_error("bind: unable to bind socket");
+   - Associates the socket with a specific network address and port.
+   - Why: Without bind(), the OS assigns a random ephemeral port. We need a specific port for clients to connect to.
+   
+   ARGUMENT BREAKDOWN:
+   - listen_fd (Socket Descriptor):
+     * What: The socket to bind to an address.
+   
+   - (sockaddr*)&addr (Address):
+     * What: Pointer to the address structure cast to generic sockaddr type.
+     * Why cast: sockaddr is a generic type. By casting our sockaddr_in, we need to pass the address.
+     * Structure contains: family, port, IP address, and padding.
+   
+   - sizeof(addr) (Structure Size):
+     * What: Size of the address structure (usually 16 bytes for sockaddr_in).
+     * Why: Tells the kernel how many bytes to read from the address pointer.
+   
+   WHAT CAN GO WRONG:
+   - Port already in use (another process listening on it): Use SO_REUSEADDR to fix.
+   - Permission denied: Ports < 1024 require root/superuser privileges.
+   - Invalid address: If the bind fails, socket() returns -1.
+
+10. if (listen(listen_fd, 128) < 0)
+        throw runtime_error("listen: unable to listen");
+    - Marks the socket as passive and ready to accept incoming connections.
+    - Why: Before this, the socket is unbound. listen() transitions it to LISTEN state.
+    
+    ARGUMENT BREAKDOWN:
+    - listen_fd (Socket Descriptor):
+      * What: The socket to put into listening mode.
+    
+    - 128 (Backlog):
+      * What: The maximum number of pending connections the OS can queue.
+      * Why this number: Common choice balancing queue depth vs memory/response time.
+      * How it works: When a client tries to connect and the server is busy, the OS queues up to 128 
+        connection requests. Additional requests are rejected until the server processes some.
+      * Why we need it: If connections arrive faster than we accept() them, they queue up.
+      * Trade-offs: 
+        - Too small (e.g., 1-5): Clients get "Connection refused" during load.
+        - Too large (e.g., 1000+): Delays before connections are rejected, wastes memory.
+        - 128 is typical for most servers. High-performance servers use 256-1024.
+      * SOMAXCONN: Let the kernel decide by passing SOMAXCONN (system maximum, usually 128-1024).
+
+11. cout << "Listening on port :" << port << endl;
+    - Prints a message to the console indicating the server is listening on the specified port.

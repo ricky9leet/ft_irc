@@ -1,5 +1,6 @@
 CPP     = c++
 RM      = rm -rf
+
 FLAGS   = -std=c++98 #-Wall -Wextra -Werror
 SRC     = server/Server.cpp server/main.cpp
 OBJ     = $(SRC:.cpp=.o)
