@@ -1,5 +1,5 @@
 #include "Server.hpp"
-
+#include "../JOIN/join.hpp"
 Server::Server(int port, string password)
 {
     std::cout << "Server started at: " << port << std::endl;
@@ -150,5 +150,13 @@ void Server::parseCommand(int fd, const std::string& line)
     for (size_t i = 0; i < params.size(); i++)
         std::cout << "param[" << i << "]: " << params[i] << std::endl;
 
-    // executeCommand(fd, command, params);
+    // if (command == "JOIN")
+    // {
+    //     vector<string> tokens;
+    //     tokens.push_back(command);
+    //     tokens.push_back(params[0]);
+    //     this->joinCommand(clients[fd], tokens);
+        
+    // }
+    //executeCommand(fd, command, params);
 }

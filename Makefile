@@ -2,7 +2,7 @@ CPP     = c++
 RM      = rm -rf
 
 FLAGS   = -std=c++98 #-Wall -Wextra -Werror
-SRC     = server/Server.cpp server/main.cpp server/Client.cpp
+SRC     = server/Server.cpp server/main.cpp channel/Channel.cpp JOIN/join.cpp server/Client.cpp
 OBJ     = $(SRC:.cpp=.o)
 NAME    = ircserv
 HEADERS = server/Server.hpp
