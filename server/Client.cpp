@@ -7,10 +7,7 @@ Client::Client(int fd)
     this->isRegistered = false;
 }
 
-Client::~Client()
-{
-
-}
+Client::~Client() {}
 
 Client &Client::operator=(const Client &other)
 {

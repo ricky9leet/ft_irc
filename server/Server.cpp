@@ -73,6 +73,10 @@ void Server::acceptClient(vector<pollfd> &fds)
 
     clients[client_fd] = Client(client_fd);
 
+    std::string msg = ":irc 001 :Welcome to 1 IRC\r\n";
+    send(client_fd, msg.c_str(), msg.size(), 0);
+
+
     pollfd p = {};
     p.fd = client_fd;
     p.events = POLLIN;
@@ -84,19 +88,24 @@ void Server::acceptClient(vector<pollfd> &fds)
 void Server::handleClient(int fd)
 {
     char buffer[1024];
-    int bytes = recv(fd, buffer, sizeof(buffer) - 1, 0);
+    int bytes = recv(fd, buffer, sizeof(buffer), 0);
 
     if (bytes <= 0)
     {
-        cout << "recv: " << bytes << endl;
         removeClient(fd);
         return;
     }
-    buffer[bytes] = 0;
 
-    clients[fd].getBuff().append(buffer, bytes);
+    std::string &buf = clients[fd].getBuff();
+    
+    buf.append(buffer, bytes);
 
-    std::cout << "Client " << fd << ": " << clients[fd].getBuff() << std::endl;
+    size_t pos;
+    std::string raw = buf.substr(0, pos);
+    buf.erase(0, pos + 2);
+    parseCommand(fd, raw);
+
+    // std::cout << "Client " << fd << ": " << clients[fd].getBuff() << std::endl;
 }
 
 void Server::removeClient(int fd)
@@ -111,4 +120,35 @@ void Server::removeClient(int fd)
             break;
         }
     }
+}
+
+void Server::parseCommand(int fd, const std::string& line)
+{
+    std::istringstream iss(line);
+
+    std::string command;
+    iss >> command;
+
+    std::vector<std::string> params;
+    std::string word;
+
+    while (iss >> word)
+    {
+        if (word[0] == ':')
+        {
+            std::string trailing = word.substr(1);
+            std::string rest;
+            std::getline(iss, rest);
+            trailing += rest;
+            params.push_back(trailing);
+            break;
+        }
+        params.push_back(word);
+    }
+
+    std::cout << "CMD: " << command << std::endl;
+    for (size_t i = 0; i < params.size(); i++)
+        std::cout << "param[" << i << "]: " << params[i] << std::endl;
+
+    // executeCommand(fd, command, params);
 }
