@@ -13,6 +13,7 @@
 #include "Client.hpp"
 #include <errno.h>
 #include <poll.h>
+#include <sstream>
 
 using namespace std;
 
@@ -31,4 +32,5 @@ class Server {
 		void	acceptClient(vector<pollfd>& fds);
 		void    handleClient(int fd);
 		void	removeClient(int fd);
+		void	parseCommand(int fd, const std::string& line);
 };
