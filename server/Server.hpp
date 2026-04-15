@@ -8,8 +8,11 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <netinet/in.h>
+#include <cstdlib>
+#include <unistd.h>
 #include "Client.hpp"
 #include <errno.h>
+#include <poll.h>
 
 using namespace std;
 
@@ -18,13 +21,14 @@ class Server {
 		int	listen_fd;
 		int	port;
 		string  password;
-		// map<int, Client> clients;
-		// vector<struct pollfds> poll_fds;
+		map<int, Client> clients;
+		std::vector<struct pollfd> poll_fds;
 	public:
 		Server(int port, string password);
 		~Server();
 		void    run();
 		void	init();
-		void	acceptClient(int fd);
+		void	acceptClient(vector<pollfd>& fds);
+		void    handleClient(int fd);
 		void	removeClient(int fd);
 };
