@@ -11,5 +11,8 @@ class Client {
         int fd;
         string buff;
         string nickname;
-        
+        string real_name;
+        string user_name;
+        string password;
+    
 };
