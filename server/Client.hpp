@@ -10,6 +10,10 @@ class Client {
     private:
         int fd;
         string nickname;
+        string real_name;
+        string user_name;
+        string password;
+    
         string buff;
         bool isAuthenticated;
         bool isRegistered;
