@@ -4,7 +4,7 @@ void Server::joinCommand(Client& client, const std::vector<std::string>& tokens)
 {
     if (tokens.size() < 2)
     {
-        send(client.getFd(), "461 JOIN :Not enough parameters\r\n", 37, 0);
+        send(client.getFd(), "461 JOIN :Not enough parameters\n", 37, 0);
         return;
     }
 
@@ -12,29 +12,31 @@ void Server::joinCommand(Client& client, const std::vector<std::string>& tokens)
 
     if (channelName.empty() || channelName[0] != '#')
     {
-        std::string error = "403 " + channelName + " :No such channel\r\n";
+        std::string error = "403 " + channelName + " :No such channel\n";
         send(client.getFd(), error.c_str(), error.size(), 0);
         return;
     }
 
-    if (_channels.find(channelName) == _channels.end())
-    {
-        _channels[channelName] = Channel(channelName);
+    std::map<std::string, Channel>::iterator it = _channels.find(channelName);
 
-        _channels[channelName].addOperator(&client);
+    if (it == _channels.end())
+    {
+        _channels.insert(std::make_pair(channelName, Channel(channelName)));
+        it = _channels.find(channelName);
+
+        it->second.addOperator(client);
     }
 
-    Channel& channel = _channels[channelName];
+    Channel& channel = it->second;
 
     // if (channel.hasClient(client.getFd()))
     //     return;
 
-    channel.addClient(&client);
-
+    channel.addClient(client);
     std::string joinmsg = ":" + client.getNickname() +
-                          "!~" + client.getUsername() +
+                          "!~" +
                           "@localhost JOIN :" +
-                          channelName + "\r\n";
+                          channelName + "\n";
 
     channel.broadcast(joinmsg, client.getFd());
 
