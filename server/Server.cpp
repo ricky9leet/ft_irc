@@ -101,9 +101,12 @@ void Server::handleClient(int fd)
     buf.append(buffer, bytes);
 
     size_t pos;
-    std::string raw = buf.substr(0, pos);
-    buf.erase(0, pos + 2);
-    parseCommand(fd, raw);
+    while ((pos = buf.find("\r\n")) != std::string::npos)
+    {
+        std::string raw = buf.substr(0, pos);
+        buf.erase(0, pos + 2);
+        parseCommand(fd, raw);
+    }
 
     // std::cout << "Client " << fd << ": " << clients[fd].getBuff() << std::endl;
 }
