@@ -7,9 +7,22 @@
 using namespace std;
 
 class Client {
-    public:
+    private:
         int fd;
-        string buff;
         string nickname;
-        
+        string buff;
+        bool isAuthenticated;
+        bool isRegistered;
+    public:
+        Client(int fd);
+        Client(){};
+        ~Client();
+        Client &operator=(const Client &other);
+
+        //getters/setters
+        const int getFd() const;
+        const string getNickname() const;
+        string &getBuff() ;
+        void setNickname(string nickaname);
+        void setBuff(string nickaname);
 };
