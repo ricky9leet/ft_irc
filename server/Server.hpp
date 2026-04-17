@@ -38,5 +38,6 @@ class Server {
 		void	parseCommand(int fd, const std::string& line);
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
 		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
+		Client *getClientByNick(const std::string &nick);
 
 };
