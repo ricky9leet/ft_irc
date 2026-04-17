@@ -160,3 +160,16 @@ void Server::parseCommand(int fd, const std::string& line)
     // }
     //executeCommand(fd, command, params);
 }
+
+Client *Server::getClientByNick(const std::string &nick)
+{
+    for(std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); it++)
+    {
+        if (it->second.getNickname() == nick)
+        {
+            Client *dest = &it->second;
+            return (dest);
+        }
+    }
+    return (NULL);
+}

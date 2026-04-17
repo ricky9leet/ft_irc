@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/16 23:25:02 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/17 16:39:01 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,11 +90,17 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param, std::string &
 				sendToClient(fd, ERR_NOSUCHNICK);
 				return ;
 			}
-			_channels[*it]->broadcast(msg, fd);
+			_channels[*it].broadcast(msg, fd);
 		}
 		else
 		{
-			Client
+			Client *dest = getClientByNick(*it);
+			if (!dest)
+			{
+				sendToClient(fd, ERR_NOSUCHNICK);
+				return ;
+			}
+			sendToClient(dest->getFd(), msg);
 		}
 	}
 }
