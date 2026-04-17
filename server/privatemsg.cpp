@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/16 18:10:51 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/16 23:25:02 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 #include <vector>
 #include <sys/socket.h>
 #include "Errors.hpp"
+#include "channel/Channel.hpp"
+#include "Server.hpp"
 
 void sendToClient(int fd, const std::string &msg)
 {
@@ -54,7 +56,7 @@ std::string splitMsg(std::string &line)
 	return (msg);
 }
 
-void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line)
+void Server::handleprvmsg(int fd, std::vector<std::string> &param, std::string &line)
 {
 	if (param.size() == 1)
 	{
@@ -81,6 +83,18 @@ void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line)
 	std::string msg = splitMsg(line);
 	for(std::vector<std::string>::iterator it = users.begin(); it != users.end(); it++)
 	{
-		
+		if ((*it)[0] == '#')
+		{
+			if (!_channels.count(*it))
+			{
+				sendToClient(fd, ERR_NOSUCHNICK);
+				return ;
+			}
+			_channels[*it]->broadcast(msg, fd);
+		}
+		else
+		{
+			Client
+		}
 	}
 }
