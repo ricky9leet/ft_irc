@@ -3,8 +3,8 @@
 Client::Client(int fd)
 { 
     this->fd = fd;
-    this->isAuthenticated = false;
-    this->isRegistered = false;
+    this->authenticated = false;
+    this->registered = false;
 }
 
 Client::~Client() {}
@@ -25,3 +25,6 @@ string &Client::getBuff() { return (buff); }
 void Client::setNickname(string nickname) { this->nickname = nickname; }
 
 void Client::setBuff(string buff) { this->buff = buff; }
+
+bool Client::isAuthenticated() {return (authenticated);}
+bool Client::isRegistered() {return (registered);}

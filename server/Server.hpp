@@ -17,7 +17,7 @@
 #include <limits>
 #include <limits.h>
 #include "../channel/Channel.hpp"
-#include "../JOIN/join.hpp"
+#include "../join/join.hpp"
 
 using namespace std;
 
@@ -37,9 +37,19 @@ class Server {
 		void	acceptClient(vector<pollfd>& fds);
 		void    handleClient(int fd);
 		void	removeClient(int fd);
+		void	executeCommand(int fd, vector<string> cmd);
 		void	parseCommand(int fd, const std::string& line);
+		void	sendToClient(int fd, std::string msg);
+
+		void	handlePASS();
+		void	handleNICK();
+		void	handleUSER();
+		void	handlePING();
+		void	handleQUIT();
+
+		//hnemass/ali
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
-		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
+		void	handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
 		Client *getClientByNick(const std::string &nick);
 
 };
