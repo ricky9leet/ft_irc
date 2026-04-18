@@ -27,6 +27,7 @@ class Server {
 		map<int, Client> clients;
 		std::vector<struct pollfd> poll_fds;
 		std::map<std::string, Channel>_channels;
+
 	public:
 		Server(int port, string password);
 		~Server();
@@ -37,7 +38,10 @@ class Server {
 		void	removeClient(int fd);
 		void	parseCommand(int fd, const std::string& line);
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
+
 		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
+		void handleTopic(int fd, std::vector<std::string> &param, std::string &fullmsg);
+		
 		Client *getClientByNick(const std::string &nick);
 
 };

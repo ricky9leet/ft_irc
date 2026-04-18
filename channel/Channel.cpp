@@ -1,7 +1,7 @@
 #include "Channel.hpp"
 #include "../server/Client.hpp"
 
-Channel::Channel(const std::string& name) : _name(name) {}
+Channel::Channel(const std::string& name) : _name(name), topicRestricted(false) {}
 
 const std::string& Channel::getName() const
 {
@@ -50,3 +50,17 @@ void Channel::broadcast(const std::string& message, int senderFd)
     }
 }
 
+std::string Channel::getTopic() const
+{
+    return (topic);
+}
+
+bool Channel::isTopicRestricted() const
+{
+    return(topicRestricted);
+}
+
+void Channel::setTopic(std::string &tpc)
+{
+    topic = tpc;
+}

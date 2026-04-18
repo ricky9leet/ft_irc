@@ -1,5 +1,6 @@
 #pragma once
 
+//privmsg errors
 #define ERR_NORECIPIENT ":No recipient given (<command>)"
 #define ERR_NOTEXTTOSEND ":No text to send"
 #define ERR_CANNOTSENDTOCHAN "<channel name> :Cannot send to channel"
@@ -8,3 +9,10 @@
 #define RPL_AWAY "<nick> :<away message>"
 #define ERR_NOTOPLEVEL "<mask> :No toplevel domain specified"
 #define ERR_TOOMANYTARGETS "<target> :Duplicate recipients. No message \ delivered"
+
+//topic errors
+#define ERR_NEEDMOREPARAMS "<command> :Not enough parameters"
+#define RPL_NOTOPIC "<channel> :No topic is set"
+#define ERR_CHANOPRIVSNEEDED "<channel> :You're not channel operator"
+#define ERR_NOTONCHANNEL "<channel> :You're not on that channel"
+#define ERR_NOSUCHCHANNEL "<channel> :No such channel"

@@ -13,6 +13,9 @@ private:
     std::map<int, Client> _clients;
     std::map<int, Client> _operators;
 
+    std::string topic;
+    bool topicRestricted;
+
 public:
     Channel(const std::string& name);
 
@@ -27,6 +30,11 @@ public:
     bool isOperator(int fd) const;
 
     void broadcast(const std::string& message, int senderFd);
+
+    std::string getTopic() const;
+    bool isTopicRestricted() const;
+    void setTopic(std::string &tpc);
+
 };
 
 #endif
