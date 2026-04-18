@@ -14,6 +14,8 @@
 #include <errno.h>
 #include <poll.h>
 #include <sstream>
+#include <limits>
+#include <limits.h>
 #include "../channel/Channel.hpp"
 #include "../JOIN/join.hpp"
 
@@ -28,7 +30,7 @@ class Server {
 		std::vector<struct pollfd> poll_fds;
 		std::map<std::string, Channel>_channels;
 	public:
-		Server(int port, string password);
+		Server(string port, string password);
 		~Server();
 		void    run();
 		void	init();

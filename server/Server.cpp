@@ -1,10 +1,18 @@
 #include "Server.hpp"
 #include "../JOIN/join.hpp"
-Server::Server(int port, string password)
+Server::Server(string port, string password)
 {
-    std::cout << "Server started at: " << port << std::endl;
-    this->port = port;
+    char *end;
+    errno = 0;
+    long val = std::strtol(port.c_str(), &end, 10);
+    if (errno == ERANGE || (val > INT_MAX || val < INT_MIN)
+        || (val < 1024 || val > 65535))
+        throw runtime_error("port isn't a valid value");
+    this->port = static_cast<int>(val);
     this->password = password;
+    std::cout << "Server started at: " << port
+              << ", and the password: " << std::string(this->password.length(), '*')
+              << std::endl;
 }
 
 Server::~Server()
@@ -32,7 +40,6 @@ void Server::init()
         throw runtime_error("bind: unable to bind socket");
     if (listen(listen_fd, 128) < 0)
         throw runtime_error("listen: unable to listen");
-    cout << "Listening on port :" << port << endl;
 
     pollfd serverpoll = {};
     serverpoll.fd = listen_fd;
@@ -73,7 +80,7 @@ void Server::acceptClient(vector<pollfd> &fds)
 
     clients[client_fd] = Client(client_fd);
 
-    std::string msg = ":irc 001 :Welcome to 1 IRC\r\n";
+    std::string msg = ":irc 001 rick :Welcome to 1 IRC\r\n";
     send(client_fd, msg.c_str(), msg.size(), 0);
 
 
@@ -124,6 +131,7 @@ void Server::removeClient(int fd)
 
 void Server::parseCommand(int fd, const std::string& line)
 {
+    cout << line << endl;
     std::istringstream iss(line);
 
     std::string command;
@@ -145,20 +153,10 @@ void Server::parseCommand(int fd, const std::string& line)
         }
         params.push_back(word);
     }
-
     std::cout << "CMD: " << command << std::endl;
     for (size_t i = 0; i < params.size(); i++)
         std::cout << "param[" << i << "]: " << params[i] << std::endl;
-
-    // if (command == "JOIN")
-    // {
-    //     vector<string> tokens;
-    //     tokens.push_back(command);
-    //     tokens.push_back(params[0]);
-    //     this->joinCommand(clients[fd], tokens);
-        
-    // }
-    //executeCommand(fd, command, params);
+    // executeCommand(fd, command, params);
 }
 
 Client *Server::getClientByNick(const std::string &nick)
