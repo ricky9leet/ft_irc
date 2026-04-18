@@ -14,6 +14,8 @@
 #include <errno.h>
 #include <poll.h>
 #include <sstream>
+#include <limits>
+#include <limits.h>
 #include "../channel/Channel.hpp"
 #include "../JOIN/join.hpp"
 
@@ -28,7 +30,7 @@ class Server {
 		std::vector<struct pollfd> poll_fds;
 		std::map<std::string, Channel>_channels;
 	public:
-		Server(int port, string password);
+		Server(string port, string password);
 		~Server();
 		void    run();
 		void	init();
@@ -37,5 +39,7 @@ class Server {
 		void	removeClient(int fd);
 		void	parseCommand(int fd, const std::string& line);
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
+		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
+		Client *getClientByNick(const std::string &nick);
 
 };
