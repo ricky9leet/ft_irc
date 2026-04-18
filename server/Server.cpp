@@ -78,8 +78,8 @@ void Server::acceptClient(vector<pollfd> &fds)
 
     clients[client_fd] = Client(client_fd);
 
-    std::string msg = ":irc 001 rick :Welcome to 1 IRC\r\n";
-    send(client_fd, msg.c_str(), msg.size(), 0);
+    // std::string msg = ":irc 001 rick :Welcome to 1 IRC\r\n";
+    // send(client_fd, msg.c_str(), msg.size(), 0);
 
 
     pollfd p = {};
@@ -109,10 +109,9 @@ void Server::handleClient(int fd)
     {
         std::string raw = buf.substr(0, pos);
         buf.erase(0, pos + 2);
-        parseCommand(fd, raw);
+        try { parseCommand(fd, raw); }
+        catch (exception &e) { break ; }
     }
-
-    // std::cout << "Client " << fd << ": " << clients[fd].getBuff() << std::endl;
 }
 
 void Server::removeClient(int fd)
@@ -131,7 +130,6 @@ void Server::removeClient(int fd)
 
 void Server::parseCommand(int fd, const std::string& line)
 {
-    cout << line << endl;
     std::istringstream iss(line);
 
     std::vector<std::string> cmd;
@@ -164,22 +162,16 @@ void    Server::sendToClient(int fd, string msg)
         throw runtime_error("send: can't send msg to client");
 }
 
-void	Server::executeCommand(int fd, vector<string> cmd)
+void	Server::executeCommand(int fd, vector<string> &cmd)
 {
     if (cmd.empty())
         return;
 
-    if (!clients[fd].isAuthenticated() || !clients[fd].isRegistered())
-    {
-        sendToClient(fd, ":irc 451 * :You have not registered");
-        cout << "here" << fd << endl;
-    }
-
-    if (cmd[0] == "PASS") handlePASS();
-    else if (cmd[0] == "NICK") handleNICK();
-    else if (cmd[0] == "USER") handleUSER();
-    else if (cmd[0] == "PING") handlePING();
-    else if (cmd[0] == "QUIT") handleQUIT();
+    if (cmd[0] == "PASS") handlePASS(fd, cmd);
+    else if (cmd[0] == "NICK") handleNICK(fd, cmd);
+    else if (cmd[0] == "USER") handleUSER(fd, cmd);
+    else if (cmd[0] == "PING") handlePING(fd, cmd);
+    else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
     else {
         if (cmd[0] == "PONG")
         {

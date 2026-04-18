@@ -30,4 +30,6 @@ class Client {
         void setBuff(string nickaname);
         bool isAuthenticated();
         bool isRegistered();
+        void setAuthenticated();
+        void setRegistered();
 };

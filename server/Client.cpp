@@ -26,5 +26,7 @@ void Client::setNickname(string nickname) { this->nickname = nickname; }
 
 void Client::setBuff(string buff) { this->buff = buff; }
 
-bool Client::isAuthenticated() {return (authenticated);}
-bool Client::isRegistered() {return (registered);}
+bool Client::isAuthenticated() { return (authenticated); }
+bool Client::isRegistered() { return (registered); }
+void Client::setAuthenticated() { authenticated = true; }
+void Client::setRegistered() { registered = true; }
