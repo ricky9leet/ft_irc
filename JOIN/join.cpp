@@ -1,6 +1,6 @@
 #include "join.hpp"
 
-void Server::joinCommand(Client& client, const std::vector<std::string>& tokens)
+void Server::joinCommand(Client &client, const std::vector<std::string> &tokens)
 {
     if (tokens.size() < 2)
     {
@@ -18,17 +18,23 @@ void Server::joinCommand(Client& client, const std::vector<std::string>& tokens)
     }
 
     std::map<std::string, Channel>::iterator it = _channels.find(channelName);
-
+    Channel &channel = it->second;
+    
     if (it == _channels.end())
     {
         _channels.insert(std::make_pair(channelName, Channel(channelName)));
         it = _channels.find(channelName);
-
+        
         it->second.addOperator(client);
     }
-
-    Channel& channel = it->second;
-
+    else if (it != _channels.end() && !channel.isInvited(client.getFd()))
+    {
+        std::string err = "473 " + channelName + " :Cannot join channel (+i)\r\n"; 
+        send(client.getFd(),err.c_str()
+                    , err.size(), 0);
+        return;
+    }
+     
     // if (channel.hasClient(client.getFd()))
     //     return;
 
