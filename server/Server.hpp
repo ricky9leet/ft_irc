@@ -45,6 +45,7 @@ class Server {
 
 		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
 		void handleTopic(int fd, std::vector<std::string> &param, std::string &fullmsg);
+		void handleMode(int fd, std::vector<std::string> &param);
 		
 		Client *getClientByNick(const std::string &nick);
 

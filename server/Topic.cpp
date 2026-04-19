@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 16:31:45 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/18 18:25:46 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/19 00:36:27 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@ void Server::handleTopic(int fd, std::vector<std::string> &param, std::string &l
         sendToClient(fd, ERR_NOSUCHCHANNEL);
         return;
     }
+    
     if (!_channels[param[1]].hasClient(fd))
     {
         sendToClient(fd, ERR_NOTONCHANNEL);

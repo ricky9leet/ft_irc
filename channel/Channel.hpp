@@ -17,6 +17,7 @@ private:
 
     std::string topic;
     bool topicRestricted;
+    bool isInviteOnly;
 
 public:
     Channel(const std::string& name);
@@ -34,8 +35,9 @@ public:
     void broadcast(const std::string& message, int senderFd);
 
     std::string getTopic() const;
-    bool isTopicRestricted() const;
     void setTopic(std::string &tpc);
+    bool isTopicRestricted() const;
+    std::string getModesString() const;
 
      void addInvitedClient(Client* client);
     bool isInvited(int fd) const;
