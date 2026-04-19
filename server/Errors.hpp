@@ -16,3 +16,9 @@
 #define ERR_CHANOPRIVSNEEDED "<channel> :You're not channel operator"
 #define ERR_NOTONCHANNEL "<channel> :You're not on that channel"
 #define ERR_NOSUCHCHANNEL "<channel> :No such channel"
+
+//mode errors
+#define ERR_CHANOPRIVSNEEDED "<channel> :You're not channel operator"
+#define ERR_NOTONCHANNEL "<channel> :You're not on that channel"
+#define ERR_UNKNOWNMODE "<char> :is unknown mode char to me"
+#define ERR_NOSUCHCHANNEL "<channel name> :No such channel"
