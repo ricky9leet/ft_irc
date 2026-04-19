@@ -12,6 +12,8 @@ private:
     std::string _name;
     std::map<int, Client> _clients;
     std::map<int, Client> _operators;
+    std::map<int, Client*> _invitedClients;
+
 
     std::string topic;
     bool topicRestricted;
@@ -34,6 +36,10 @@ public:
     std::string getTopic() const;
     bool isTopicRestricted() const;
     void setTopic(std::string &tpc);
+
+     void addInvitedClient(Client* client);
+    bool isInvited(int fd) const;
+    void removeInvitedClient(int fd);
 
 };
 

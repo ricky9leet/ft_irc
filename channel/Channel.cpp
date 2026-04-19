@@ -64,3 +64,19 @@ void Channel::setTopic(std::string &tpc)
 {
     topic = tpc;
 }
+
+void Channel::addInvitedClient(Client* client)
+{
+    int fd = client->getFd();
+    _invitedClients[fd] = client;
+}
+
+bool Channel::isInvited(int fd) const
+{
+    return _invitedClients.find(fd) != _invitedClients.end();
+}
+
+void Channel::removeInvitedClient(int fd)
+{
+    _invitedClients.erase(fd);
+}
