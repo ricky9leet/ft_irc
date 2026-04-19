@@ -17,7 +17,7 @@
 #include <limits>
 #include <limits.h>
 #include "../channel/Channel.hpp"
-#include "../JOIN/join.hpp"
+#include "../join/join.hpp"
 
 using namespace std;
 
@@ -29,7 +29,12 @@ class Server {
 		map<int, Client> clients;
 		std::vector<struct pollfd> poll_fds;
 		std::map<std::string, Channel>_channels;
-
+	protected:
+		void	handlePASS(int fd, vector<string> &cmd);
+		void	handleNICK(int fd, vector<string> &cmd);
+		void	handleUSER(int fd, vector<string> &cmd);
+		void	handlePING(int fd, vector<string> &cmd);
+		void	handleQUIT(int fd, vector<string> &cmd);
 	public:
 		Server(string port, string password);
 		~Server();
@@ -38,7 +43,12 @@ class Server {
 		void	acceptClient(vector<pollfd>& fds);
 		void    handleClient(int fd);
 		void	removeClient(int fd);
+		void	executeCommand(int fd, vector<string> &cmd);
 		void	parseCommand(int fd, const std::string& line);
+		void	sendToClient(int fd, std::string msg);
+	
+
+		//hnemass/ali
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
 		void 	inviteCommand(Client& client, const std::vector<std::string>& tokens);
 
@@ -47,6 +57,7 @@ class Server {
 		void handleTopic(int fd, std::vector<std::string> &param, std::string &fullmsg);
 		void handleMode(int fd, std::vector<std::string> &param);
 		
+		void	handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
 		Client *getClientByNick(const std::string &nick);
 
 };

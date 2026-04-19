@@ -14,8 +14,8 @@ class Client {
         string user_name;
         string password;
         string buff;
-        bool isAuthenticated;
-        bool isRegistered;
+        bool authenticated;
+        bool registered;
     public:
         Client(int fd);
         Client(){};
@@ -28,4 +28,8 @@ class Client {
         string &getBuff() ;
         void setNickname(string nickaname);
         void setBuff(string nickaname);
+        bool isAuthenticated();
+        bool isRegistered();
+        void setAuthenticated();
+        void setRegistered();
 };
