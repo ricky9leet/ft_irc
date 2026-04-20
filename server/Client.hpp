@@ -26,10 +26,14 @@ class Client {
         const int getFd() const;
         const string getNickname() const;
         string &getBuff() ;
-        void setNickname(string nickaname);
-        void setBuff(string nickaname);
+        void setUser(string username);
+        void setRealname(string realName);
+        void setNickname(string nickname);
+        void setBuff(string buff);
         bool isAuthenticated();
         bool isRegistered();
         void setAuthenticated();
         void setRegistered();
+        bool hasNick() const;
+        bool hasUser() const;
 };
