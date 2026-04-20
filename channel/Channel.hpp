@@ -4,6 +4,8 @@
 #include <string>
 #include <map>
 #include <sys/socket.h>
+#include <sstream>
+
 class Client;
 
 class Channel
@@ -16,8 +18,10 @@ private:
 
 
     std::string topic;
+    std::string key;
     bool topicRestricted;
     bool isInviteOnly;
+    int userLimit;
 
 public:
     Channel(const std::string& name);
@@ -36,10 +40,12 @@ public:
 
     std::string getTopic() const;
     void setTopic(std::string &tpc);
+    void setInviteOnly(bool sign);
     bool isTopicRestricted() const;
+    void setTopicRestriction(bool sign);
     std::string getModesString() const;
 
-     void addInvitedClient(Client* client);
+    void addInvitedClient(Client* client);
     bool isInvited(int fd) const;
     void removeInvitedClient(int fd);
 
