@@ -188,11 +188,7 @@ void	Server::executeCommand(int fd, vector<string> &cmd)
         else if (cmd[0] == "TOPIC")
         {
         }
-        else if (cmd[0] == "QUIT")
-        {
-        }
-    }
-    
+    }    
 }
 
 Client *Server::getClientByNick(const std::string &nick)
