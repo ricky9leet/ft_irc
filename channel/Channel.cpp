@@ -20,6 +20,11 @@ void Channel::removeClient(int fd)
     _clients.erase(fd);
 }
 
+void Channel::removeOperator(int fd)
+{
+    _operators.erase(fd);
+}
+
 bool Channel::hasClient(int fd) const
 {
     return _clients.find(fd) != _clients.end();
@@ -115,3 +120,9 @@ void Channel::setTopicRestriction(bool sign)
 {
     topicRestricted = sign;
 }
+
+void Channel::setKey(const std::string &pass)
+{
+    key = pass;
+}
+

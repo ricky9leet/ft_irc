@@ -30,6 +30,7 @@ public:
 
     void addClient(Client& client);
     void removeClient(int fd);
+    void removeOperator(int fd);
 
     bool hasClient(int fd) const;
 
@@ -44,6 +45,7 @@ public:
     bool isTopicRestricted() const;
     void setTopicRestriction(bool sign);
     std::string getModesString() const;
+    void setKey(const std::string &pass);
 
     void addInvitedClient(Client* client);
     bool isInvited(int fd) const;

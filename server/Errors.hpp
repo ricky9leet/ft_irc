@@ -22,3 +22,4 @@
 #define ERR_NOTONCHANNEL "<channel> :You're not on that channel"
 #define ERR_UNKNOWNMODE "<char> :is unknown mode char to me"
 #define ERR_NOSUCHCHANNEL "<channel name> :No such channel"
+#define ERR_NOSUCHNICK "<nickname> :No such nick/channel"

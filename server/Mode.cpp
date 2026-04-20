@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/20 01:45:20 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/20 17:47:03 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     bool mode = true;
     bool lastMode = true;
     std::string appliyedModes;
+    std::string appliyedParams;
     
     if (modeStr.empty() || (modeStr[0] != '+' && modeStr[0] != '-'))
     {
@@ -57,7 +58,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
         return ;
     }    
     
-    for(int i; i < modeStr.length(); i++)
+    for(size_t i; i < modeStr.length(); i++)
     {
         char m = modeStr[i];
         if (m == '+') {mode = true; continue;}
@@ -90,8 +91,75 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                 break;
             }
             case ('k'):
+            {
+                if (mode)
+                {
+                    if (paramIdx >= param.size())
+                    {
+                        sendToClient(fd, ERR_NEEDMOREPARAMS);
+                        break;
+                    }
+                    std::string key = param[paramIdx++];
+                    _channels[param[1]].setKey(key);
+                    if (appliyedModes.empty() || lastMode != mode)
+                    {
+                        appliyedModes += "+";
+                        lastMode = mode;
+                    }
+                    appliyedParams += " " + key;
+                }
+                else
+                {
+                    _channels[param[1]].setKey("");
+                    if (appliyedModes.empty() || lastMode != mode)
+                    {
+                        appliyedModes += "-";
+                        lastMode = mode;
+                    }
+                }
+                appliyedModes += "t";
+                break;
+            }
             case ('o'):
+            {
+                if (paramIdx >= param.size())
+                {
+                    sendToClient(fd, ERR_NEEDMOREPARAMS);
+                    break;
+                }
+                std::string clientnick = param[paramIdx++];
+                Client *targetClient = getClientByNick(clientnick);
+                if (!targetClient || !_channels[param[1]].hasClient(targetClient->getFd()))
+                {
+                    sendToClient(fd, ERR_NOSUCHNICK);
+                    break;
+                }
+                if (mode)
+                    _channels[param[1]].addOperator(*targetClient);
+                else
+                    _channels[param[1]].removeOperator((*targetClient).getFd());
+                if (appliyedModes.empty() || lastMode != mode)
+                {
+                    if (mode == true) {appliyedModes += "+";}
+                    else {appliyedModes += "-";}
+                    lastMode = mode;
+                }
+                appliyedModes += "o";
+                appliyedParams += " " + clientnick;
+                break;
+            }
             case ('l'):
+            {
+                if (mode)
+                {
+                    if (paramIdx >= param.size())
+                    {
+                        sendToClient(fd, ERR_NEEDMOREPARAMS);
+                        break;
+                    }
+                    
+                }
+            }
             default:
         }
     }
