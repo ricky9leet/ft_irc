@@ -25,6 +25,8 @@ class Client {
         //getters/setters
         const int getFd() const;
         const string getNickname() const;
+        const string getUsername() const;
+        const string getRealname() const;
         string &getBuff() ;
         void setUser(string username);
         void setRealname(string realName);

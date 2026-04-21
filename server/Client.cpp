@@ -22,6 +22,9 @@ const string Client::getNickname() const { return (nickname); }
 
 string &Client::getBuff() { return (buff); }
 
+const string Client::getUsername() const { return (user_name); }
+const string Client::getRealname() const { return (real_name); }
+
 void Client::setNickname(string nickname) { this->nickname = nickname; }
 
 void Client::setBuff(string buff) { this->buff = buff; }
@@ -34,5 +37,4 @@ bool Client::isRegistered() { return (registered); }
 void Client::setAuthenticated() { authenticated = true; }
 void Client::setRegistered() { registered = true; }
 bool Client::hasNick() const { return !nickname.empty(); }
-
 bool Client::hasUser() const { return !user_name.empty(); }

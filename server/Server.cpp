@@ -78,9 +78,6 @@ void Server::acceptClient(vector<pollfd> &fds)
 
     clients[client_fd] = Client(client_fd);
 
-    // std::string msg = ":irc 001 rick :Welcome to 1 IRC\r\n";
-    // send(client_fd, msg.c_str(), msg.size(), 0);
-
 
     pollfd p = {};
     p.fd = client_fd;
@@ -94,6 +91,7 @@ void Server::handleClient(int fd)
 {
     char buffer[1024];
     int bytes = recv(fd, buffer, sizeof(buffer), 0);
+
     if (bytes <= 0)
     {
         removeClient(fd);
@@ -109,8 +107,7 @@ void Server::handleClient(int fd)
     {
         std::string raw = buf.substr(0, pos);
         buf.erase(0, pos + 2);
-        try { parseCommand(fd, raw); }
-        catch (exception &e) { break ; }
+        parseCommand(fd, raw);
     }
 }
 
@@ -173,12 +170,7 @@ void	Server::executeCommand(int fd, vector<string> &cmd)
     else if (cmd[0] == "PING") handlePING(fd, cmd);
     else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
     else {
-        if (cmd[0] == "PONG")
-        {
-        }
-        else if (cmd[0] == "WHOIS")
-        {
-        }
+        if (cmd[0] == "WHOIS") handleWHOIS(fd, cmd);
         else if (cmd[0] == "JOIN")
         {
         }
