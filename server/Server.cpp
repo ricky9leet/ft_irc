@@ -1,5 +1,6 @@
 #include "Server.hpp"
-#include "../JOIN/join.hpp"
+#include "../join/join.hpp"
+
 Server::Server(string port, string password)
 {
     char *end;
@@ -51,12 +52,9 @@ void Server::run()
 {
     while (1337)
     {
-        int a;
-        if ((a = poll(poll_fds.data(), poll_fds.size(), -1)) < 0)
-        {
-            cout << errno << endl;
+        if (poll(poll_fds.data(), poll_fds.size(), -1) < 0)
             throw runtime_error("poll: can't recieve data");
-        }
+        //size can change while looping
         size_t size = poll_fds.size();
         for (size_t i = 0; i < size; i++)
         {
@@ -80,8 +78,8 @@ void Server::acceptClient(vector<pollfd> &fds)
 
     clients[client_fd] = Client(client_fd);
 
-    std::string msg = ":irc 001 rick :Welcome to 1 IRC\r\n";
-    send(client_fd, msg.c_str(), msg.size(), 0);
+    // std::string msg = ":irc 001 rick :Welcome to 1 IRC\r\n";
+    // send(client_fd, msg.c_str(), msg.size(), 0);
 
 
     pollfd p = {};
@@ -96,7 +94,6 @@ void Server::handleClient(int fd)
 {
     char buffer[1024];
     int bytes = recv(fd, buffer, sizeof(buffer), 0);
-
     if (bytes <= 0)
     {
         removeClient(fd);
@@ -108,11 +105,13 @@ void Server::handleClient(int fd)
     buf.append(buffer, bytes);
 
     size_t pos;
-    std::string raw = buf.substr(0, pos);
-    buf.erase(0, pos + 2);
-    parseCommand(fd, raw);
-
-    // std::cout << "Client " << fd << ": " << clients[fd].getBuff() << std::endl;
+    while ((pos = buf.find("\r\n")) != std::string::npos)
+    {
+        std::string raw = buf.substr(0, pos);
+        buf.erase(0, pos + 2);
+        try { parseCommand(fd, raw); }
+        catch (exception &e) { break ; }
+    }
 }
 
 void Server::removeClient(int fd)
@@ -131,13 +130,9 @@ void Server::removeClient(int fd)
 
 void Server::parseCommand(int fd, const std::string& line)
 {
-    cout << line << endl;
     std::istringstream iss(line);
 
-    std::string command;
-    iss >> command;
-
-    std::vector<std::string> params;
+    std::vector<std::string> cmd;
     std::string word;
 
     while (iss >> word)
@@ -148,15 +143,52 @@ void Server::parseCommand(int fd, const std::string& line)
             std::string rest;
             std::getline(iss, rest);
             trailing += rest;
-            params.push_back(trailing);
+            cmd.push_back(trailing);
             break;
         }
-        params.push_back(word);
+        cmd.push_back(word);
     }
-    std::cout << "CMD: " << command << std::endl;
-    for (size_t i = 0; i < params.size(); i++)
-        std::cout << "param[" << i << "]: " << params[i] << std::endl;
-    // executeCommand(fd, command, params);
+    cout << "====================" << endl;
+    std::cout << "CMD: " << cmd[0] << std::endl;
+    for (size_t i = 1; i < cmd.size(); i++)
+        std::cout << "param[" << i << "]: " << cmd[i] << std::endl;
+    executeCommand(fd, cmd);
+}
+
+void    Server::sendToClient(int fd, string msg)
+{
+    msg+="\r\n";
+    if (send(fd, msg.c_str(), msg.size(), 0) < -1)
+        throw runtime_error("send: can't send msg to client");
+}
+
+void	Server::executeCommand(int fd, vector<string> &cmd)
+{
+    if (cmd.empty())
+        return;
+
+    if (cmd[0] == "PASS") handlePASS(fd, cmd);
+    else if (cmd[0] == "NICK") handleNICK(fd, cmd);
+    else if (cmd[0] == "USER") handleUSER(fd, cmd);
+    else if (cmd[0] == "PING") handlePING(fd, cmd);
+    else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
+    else {
+        if (cmd[0] == "PONG")
+        {
+        }
+        else if (cmd[0] == "WHOIS")
+        {
+        }
+        else if (cmd[0] == "JOIN")
+        {
+        }
+        else if (cmd[0] == "MODE")
+        {
+        }
+        else if (cmd[0] == "TOPIC")
+        {
+        }
+    }    
 }
 
 Client *Server::getClientByNick(const std::string &nick)

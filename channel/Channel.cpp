@@ -1,7 +1,8 @@
 #include "Channel.hpp"
 #include "../server/Client.hpp"
 
-Channel::Channel(const std::string& name) : _name(name), topicRestricted(false) {}
+Channel::Channel(const std::string& name) : _name(name), topicRestricted(false),
+isInviteOnly(false), userLimit(0) {}
 
 const std::string& Channel::getName() const
 {
@@ -17,6 +18,11 @@ void Channel::addClient(Client& client)
 void Channel::removeClient(int fd)
 {
     _clients.erase(fd);
+}
+
+void Channel::removeOperator(int fd)
+{
+    _operators.erase(fd);
 }
 
 bool Channel::hasClient(int fd) const
@@ -80,3 +86,43 @@ void Channel::removeInvitedClient(int fd)
 {
     _invitedClients.erase(fd);
 }
+
+std::string Channel::getModesString() const
+{
+    std::string m = "+";
+    std::string secondString;
+
+    if (isInviteOnly)
+        m += "i";
+    if (topicRestricted)
+        m += "t";
+    if (!key.empty())
+    {
+        m += "k";
+        secondString = " " + key;
+    }
+    if (userLimit > 0)
+    {
+        m += "l";
+        std::ostringstream ss;
+        ss << " " << userLimit;
+        secondString += ss.str();
+    }
+    return (m + secondString);
+}
+
+void Channel::setInviteOnly(bool sign)
+{
+    isInviteOnly = sign;
+}
+
+void Channel::setTopicRestriction(bool sign)
+{
+    topicRestricted = sign;
+}
+
+void Channel::setKey(const std::string &pass)
+{
+    key = pass;
+}
+
