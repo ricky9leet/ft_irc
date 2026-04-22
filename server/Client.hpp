@@ -7,18 +7,18 @@
 using namespace std;
 
 class Client {
-    private:
+    protected:
         int fd;
         string nickname;
         string real_name;
         string user_name;
-        string password;
         string buff;
         bool authenticated;
         bool registered;
+        Client(int fd, string nickname, string realname, string username);
     public:
         Client(int fd);
-        Client(){};
+        Client();
         ~Client();
         Client &operator=(const Client &other);
 

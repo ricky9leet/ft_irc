@@ -3,9 +3,9 @@
 void Server::handlePASS(int fd, vector<string> &cmd)
 {
     Client &client = clients[fd];
-
+    cout << "is registered : " << client.isRegistered() << endl;
     if (client.isRegistered())
-        return sendToClient(fd, ":irc 462 * :You may not reregister");
+        return sendToClient(fd, ":irc 462 * :You may not reregister2");
 
     if (cmd.size() < 2)
         return sendToClient(fd, ":irc 461 PASS :Not enough parameters");
@@ -54,7 +54,7 @@ void Server::handleUSER(int fd, vector<string> &cmd)
     Client &client = clients[fd];
 
     if (client.isRegistered())
-        return sendToClient(fd, ":irc 462 * :You may not reregister");
+        return sendToClient(fd, ":irc 462 * :You may not reregister1");
     if (cmd.size() < 5)
         return sendToClient(fd, ":irc 461 USER :Not enough parameters");
 

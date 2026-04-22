@@ -1,10 +1,29 @@
 #include "Client.hpp"
 
+Client::Client()
+{
+    this->fd = -1;
+    this->authenticated = false;
+    this->registered = false;
+}
+
 Client::Client(int fd)
 { 
     this->fd = fd;
     this->authenticated = false;
     this->registered = false;
+    cout << "CLient constructor called" << endl;
+    cout << "registered: "<< registered << endl;
+}
+
+Client::Client(int fd, string nickname, string realname, string username)
+{
+    this->fd = fd;
+    this->nickname = nickname;
+    this->real_name = real_name;
+    this->user_name = username;
+    this->authenticated = true;
+    this->registered = true;
 }
 
 Client::~Client() {}
@@ -12,7 +31,15 @@ Client::~Client() {}
 Client &Client::operator=(const Client &other)
 {
     if (this != &other)
+    {
         fd = other.fd;
+        nickname = other.nickname;
+        real_name = other.real_name;
+        user_name = other.user_name;
+        buff = other.buff;
+        authenticated = other.authenticated;
+        registered = other.registered;
+    }
     return (*this);
 }
 
