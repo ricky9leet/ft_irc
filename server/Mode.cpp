@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/20 17:47:03 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/22 17:26:29 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -157,10 +157,42 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                         sendToClient(fd, ERR_NEEDMOREPARAMS);
                         break;
                     }
-                    
+                    std::stringstream ss(param[paramIdx]);
+                    int i;
+                    char extra;
+                    if (!(ss >> i) || (ss >> extra) || i <= 0)
+                        break;
+                    _channels[param[1]].setLimit(i);
+                    if (appliyedModes.empty() || lastMode != mode)
+                    {
+                        appliyedModes += "+";
+                        lastMode = mode;
+                    }
+                    std::ostringstream s;
+                    s << i;
+                    appliyedParams += " " + s.str();
                 }
+                else
+                {
+                    _channels[param[1]].setLimit(0);
+                    if (appliyedModes.empty() || lastMode != mode)
+                    {
+                        appliyedModes += "-";
+                        lastMode = mode;
+                    }
+                }
+                appliyedModes += 'l';
             }
             default:
+            {
+                sendToClient(fd, ERR_UNKNOWNMODE);
+                break;
+            }
         }
+    }
+    if (!appliyedModes.empty())
+    {
+        std::string finalMsg = appliyedModes + appliyedParams;
+        _channels[param[1]].broadcast(finalMsg, fd);
     }
 }

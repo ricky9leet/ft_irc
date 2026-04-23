@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/17 16:39:01 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/22 17:29:05 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,10 +17,10 @@
 #include "channel/Channel.hpp"
 #include "Server.hpp"
 
-void sendToClient(int fd, const std::string &msg)
-{
-	send(fd, msg.c_str(), msg.size(), 0);
-}
+// void sendToClient(int fd, const std::string &msg)
+// {
+// 	send(fd, msg.c_str(), msg.size(), 0);
+// }
 
 std::vector<std::string> splitUsers(std::string s)
 {
