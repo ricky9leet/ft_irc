@@ -46,6 +46,7 @@ public:
     void setTopicRestriction(bool sign);
     std::string getModesString() const;
     void setKey(const std::string &pass);
+    void setLimit(int l);
 
     void addInvitedClient(Client* client);
     bool isInvited(int fd) const;

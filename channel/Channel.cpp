@@ -126,3 +126,7 @@ void Channel::setKey(const std::string &pass)
     key = pass;
 }
 
+void Channel::setLimit(int l)
+{
+    userLimit = l;
+}
