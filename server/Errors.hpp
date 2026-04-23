@@ -1,5 +1,6 @@
 #pragma once
 
+//<> needs to be replaced 
 //privmsg errors
 #define ERR_NORECIPIENT ":No recipient given (<command>)"
 #define ERR_NOTEXTTOSEND ":No text to send"

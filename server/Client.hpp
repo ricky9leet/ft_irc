@@ -7,24 +7,26 @@
 using namespace std;
 
 class Client {
-    private:
+    protected:
         int fd;
         string nickname;
         string real_name;
         string user_name;
-        string password;
         string buff;
         bool authenticated;
         bool registered;
+        Client(int fd, string nickname, string realname, string username);
     public:
         Client(int fd);
-        Client(){};
+        Client();
         ~Client();
         Client &operator=(const Client &other);
 
         //getters/setters
         const int getFd() const;
         const string getNickname() const;
+        const string getUsername() const;
+        const string getRealname() const;
         string &getBuff() ;
         void setUser(string username);
         void setRealname(string realName);
