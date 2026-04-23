@@ -3,9 +3,9 @@
 void Server::handlePASS(int fd, vector<string> &cmd)
 {
     Client &client = clients[fd];
-
+    cout << "is registered : " << client.isRegistered() << endl;
     if (client.isRegistered())
-        return sendToClient(fd, ":irc 462 * :You may not reregister");
+        return sendToClient(fd, ":irc 462 * :You may not reregister2");
 
     if (cmd.size() < 2)
         return sendToClient(fd, ":irc 461 PASS :Not enough parameters");
@@ -54,7 +54,7 @@ void Server::handleUSER(int fd, vector<string> &cmd)
     Client &client = clients[fd];
 
     if (client.isRegistered())
-        return sendToClient(fd, ":irc 462 * :You may not reregister");
+        return sendToClient(fd, ":irc 462 * :You may not reregister1");
     if (cmd.size() < 5)
         return sendToClient(fd, ":irc 461 USER :Not enough parameters");
 
@@ -73,10 +73,33 @@ void Server::handleUSER(int fd, vector<string> &cmd)
 
 void	Server::handlePING(int fd, vector<string> &cmd)
 {
-
+    if (cmd.size() < 2)
+    {
+        sendToClient(fd, ":irc PONG irc");
+        return;
+    }
+    sendToClient(fd, ":irc PONG " + cmd[1]);
 }
 
 void	Server::handleQUIT(int fd, vector<string> &cmd)
 {
+    string quit_msg = (cmd.size() > 1) ? cmd[1] : "Client quit";
+    
+    sendToClient(fd, ":irc QUIT :" + quit_msg);
+    removeClient(fd);
+}
 
+void	Server::handleWHOIS(int fd, vector<string> &cmd)
+{
+    if (cmd.size() < 2)
+        return sendToClient(fd, ":irc 461 WHOIS :Not enough parameters");
+    
+    Client *target = getClientByNick(cmd[1]);
+    
+    if (!target)
+        return sendToClient(fd, ":irc 401 " + cmd[1] + " :No such nick/channel");
+    
+    sendToClient(fd, ":irc 311 " + cmd[1] + " " + target->getUsername() 
+        + " localhost * :" + target->getRealname());
+    sendToClient(fd, ":irc 318 " + cmd[1] + " :End of WHOIS list");
 }

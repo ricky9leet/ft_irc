@@ -35,6 +35,7 @@ class Server {
 		void	handleUSER(int fd, vector<string> &cmd);
 		void	handlePING(int fd, vector<string> &cmd);
 		void	handleQUIT(int fd, vector<string> &cmd);
+		void	handleWHOIS(int fd, vector<string> &cmd);
 	public:
 		Server(string port, string password);
 		~Server();
