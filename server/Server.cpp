@@ -136,11 +136,11 @@ void Server::parseCommand(int fd, const std::string& line)
     {
         if (word[0] == ':')
         {
-            std::string trailing = word.substr(1);
+            // std::string trailing = word.substr(1);
             std::string rest;
             std::getline(iss, rest);
-            trailing += rest;
-            cmd.push_back(trailing);
+            word += rest;
+            cmd.push_back(word);
             break;
         }
         cmd.push_back(word);
@@ -171,6 +171,7 @@ void	Server::executeCommand(int fd, vector<string> &cmd)
     else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
     else {
         if (cmd[0] == "WHOIS") handleWHOIS(fd, cmd);
+        else if (cmd[0] == "PRIVMSG");
         else if (cmd[0] == "JOIN")
         {
         }

@@ -13,7 +13,6 @@ Client::Client(int fd)
     this->authenticated = false;
     this->registered = false;
     cout << "CLient constructor called" << endl;
-    cout << "registered: "<< registered << endl;
 }
 
 Client::Client(int fd, string nickname, string realname, string username)
