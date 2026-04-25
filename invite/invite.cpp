@@ -11,7 +11,6 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
     std::string nickname = tokens[1];
     std::string channelName = tokens[2];
 
-    // Check if channel exists
     std::map<std::string, Channel>::iterator chanIt = _channels.find(channelName);
     if (chanIt == _channels.end())
     {
@@ -22,7 +21,6 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 
     Channel& channel = chanIt->second;
 
-    // Client must be in channel
     if (!channel.hasClient(client.getFd()))
     {
         std::string error = "442 " + channelName + " :You're not on that channel\r\n";
@@ -30,7 +28,6 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
         return;
     }
 
-    // Client must be operator
     if (!channel.isOperator(client.getFd()))
     {
         std::string error = "482 " + channelName + " :You're not channel operator\r\n";
@@ -38,7 +35,6 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
         return;
     }
 
-    // Find target client by nickname
     Client *target = NULL;
     std::map<int, Client>::iterator it = clients.begin();
 
@@ -61,7 +57,6 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 
     channel.addInvitedClient(target);
 
-    // Send invite message to target
     std::string inviteMsg = ":" + client.getNickname() +
                             "!~" +
                             "@localhost INVITE " +
@@ -70,7 +65,6 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 
     send(target->getFd(), inviteMsg.c_str(), inviteMsg.size(), 0);
 
-    // Confirmation to operator
     std::string confirmMsg = "341 " + client.getNickname() +
                              " " + target->getNickname() +
                              " " + channelName + "\r\n";
