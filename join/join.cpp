@@ -1,6 +1,6 @@
 #include "join.hpp"
 
-std::vector<std::string> split(const std::string& str, char delimiter)
+std::vector<std::string> split(const std::string &str, char delimiter)
 {
     std::vector<std::string> result;
     std::stringstream ss(str);
@@ -12,9 +12,9 @@ std::vector<std::string> split(const std::string& str, char delimiter)
     return result;
 }
 
-void Server::joinSingleChannel(Client& client,
-                               const std::string& channelName,
-                               const std::string& key)
+void Server::joinSingleChannel(Client &client,
+                               const std::string &channelName,
+                               const std::string &key)
 {
     if (channelName.empty() || channelName[0] != '#')
     {
@@ -30,7 +30,7 @@ void Server::joinSingleChannel(Client& client,
         _channels.insert(std::make_pair(channelName, Channel(channelName)));
         it = _channels.find(channelName);
 
-        Channel& newChannel = it->second;
+        Channel &newChannel = it->second;
 
         newChannel.addClient(&client);
         newChannel.addOperator(&client);
@@ -44,7 +44,7 @@ void Server::joinSingleChannel(Client& client,
         return;
     }
 
-    Channel& channel = it->second;
+    Channel &channel = it->second;
 
     if (channel.getisInviteOnly() && !channel.isInvited(client.getFd()))
     {
@@ -75,4 +75,25 @@ void Server::joinSingleChannel(Client& client,
 
     channel.broadcast(joinmsg, client.getFd());
     send(client.getFd(), joinmsg.c_str(), joinmsg.size(), 0);
+}
+
+void Server::joinCommand(Client &client, const std::vector<std::string> &tokens)
+{
+    if (tokens.size() < 2)
+    {
+        send(client.getFd(), "461 JOIN :Not enough parameters\r\n", 37, 0);
+        return;
+    }
+    std::vector<std::string> channels = split(tokens[1], ',');
+    std::vector<std::string> keys;
+    if (tokens.size() >= 3)
+        keys = split(tokens[2], ',');
+    for (size_t i = 0; i < channels.size(); i++)
+    {
+        std::string channelName = channels[i];
+        std::string key = "";
+        if (i < keys.size())
+            key = keys[i];
+        joinSingleChannel(client, channelName, key);
+    }
 }
