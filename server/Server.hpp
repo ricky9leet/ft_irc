@@ -53,6 +53,7 @@ class Server {
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
 		void 	inviteCommand(Client& client, const std::vector<std::string>& tokens);
 		void	kickCommand(Client& client, const std::vector<std::string>& tokens);
+		void	joinSingleChannel(Client& client,const std::string& channelName,const std::string& key);
 
 
 
