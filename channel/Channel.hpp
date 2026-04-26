@@ -48,6 +48,9 @@ public:
     std::string getModesString() const;
     void setKey(const std::string &pass);
     void setLimit(int l);
+    bool getisInviteOnly() const;
+    bool hasKey() const;
+    const std::string& getKey() const;
 
     void addInvitedClient(Client* client);
     bool isInvited(int fd) const;

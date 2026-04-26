@@ -53,6 +53,9 @@ class Server {
 		//hnemass/ali
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
 		void 	inviteCommand(Client& client, const std::vector<std::string>& tokens);
+		void	kickCommand(Client& client, const std::vector<std::string>& tokens);
+		void	joinSingleChannel(Client& client,const std::string& channelName,const std::string& key);
+
 
 
 		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);

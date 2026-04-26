@@ -131,3 +131,18 @@ void Channel::setLimit(int l)
 {
     userLimit = l;
 }
+
+bool Channel::getisInviteOnly() const
+{
+    return isInviteOnly;
+}
+
+bool Channel::hasKey() const
+{
+    return !key.empty();
+}
+
+const std::string& Channel::getKey() const
+{
+    return key;
+}
