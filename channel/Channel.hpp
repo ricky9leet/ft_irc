@@ -20,11 +20,12 @@ private:
     std::string topic;
     std::string key;
     bool topicRestricted;
-    bool isInviteOnly;
     int userLimit;
-
+    
 public:
     Channel(const std::string& name);
+    Channel() {}
+    bool isInviteOnly;
 
     const std::string& getName() const;
 

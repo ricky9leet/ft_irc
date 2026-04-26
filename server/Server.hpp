@@ -41,12 +41,13 @@ class Server {
 		~Server();
 		void    run();
 		void	init();
+		// /connect localhost 8080 ahmed mike
 		void	acceptClient(vector<pollfd>& fds);
 		void    handleClient(int fd);
 		void	removeClient(int fd);
-		void	executeCommand(int fd, vector<string> &cmd);
+		void	executeCommand(int fd, vector<string> &cmd, string line);
 		void	parseCommand(int fd, const std::string& line);
-		void	sendToClient(int fd, std::string msg);
+		static void	sendToClient(int fd, std::string msg);
 	
 
 		//hnemass/ali

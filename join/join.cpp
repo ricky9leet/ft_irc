@@ -4,7 +4,7 @@ void Server::joinCommand(Client &client, const std::vector<std::string> &tokens)
 {
     if (tokens.size() < 2)
     {
-        send(client.getFd(), "461 JOIN :Not enough parameters\n", 37, 0);
+        sendToClient(client.getFd(), "461 JOIN :Not enough parameters");
         return;
     }
 
@@ -12,13 +12,12 @@ void Server::joinCommand(Client &client, const std::vector<std::string> &tokens)
 
     if (channelName.empty() || channelName[0] != '#')
     {
-        std::string error = "403 " + channelName + " :No such channel\n";
-        send(client.getFd(), error.c_str(), error.size(), 0);
+        std::string error = "403 " + channelName + " :No such channel";
+        sendToClient(client.getFd(), error);
         return;
     }
 
     std::map<std::string, Channel>::iterator it = _channels.find(channelName);
-    Channel &channel = it->second;
     
     if (it == _channels.end())
     {
@@ -27,24 +26,24 @@ void Server::joinCommand(Client &client, const std::vector<std::string> &tokens)
         
         it->second.addOperator(client);
     }
-    else if (it != _channels.end() && !channel.isInvited(client.getFd()))
+    //getting the channel even if its not found
+    //fixed by ilyas
+    Channel &channel = it->second;
+    if (it != _channels.end() && channel.isInviteOnly && !channel.isInvited(client.getFd()))
     {
-        std::string err = "473 " + channelName + " :Cannot join channel (+i)\r\n"; 
-        send(client.getFd(),err.c_str()
-                    , err.size(), 0);
+        sendToClient(client.getFd(), "473 " + channelName + " :Cannot join channel (+i)");
         return;
     }
-     
-    // if (channel.hasClient(client.getFd()))
-    //     return;
+
+    if (channel.hasClient(client.getFd()))
+        return;
 
     channel.addClient(client);
     std::string joinmsg = ":" + client.getNickname() +
                           "!~" +
-                          "@localhost JOIN :" +
-                          channelName + "\n";
+                          "@localhost JOIN :" + channelName;
 
     channel.broadcast(joinmsg, client.getFd());
 
-    send(client.getFd(), joinmsg.c_str(), joinmsg.size(), 0);
+    sendToClient(client.getFd(), joinmsg);
 }
