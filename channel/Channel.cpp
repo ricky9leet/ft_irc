@@ -1,5 +1,6 @@
 #include "Channel.hpp"
 #include "../server/Client.hpp"
+#include "../server/Server.hpp"
 
 Channel::Channel(const std::string& name) : _name(name), topicRestricted(false),
 isInviteOnly(false), userLimit(0) {}
@@ -50,7 +51,7 @@ void Channel::broadcast(const std::string& message, int senderFd)
         int fd = it->first;
 
         if (fd != senderFd)
-            send(fd, message.c_str(), message.size(), 0);
+            Server::sendToClient(fd, message);
 
         ++it;
     }
@@ -129,4 +130,19 @@ void Channel::setKey(const std::string &pass)
 void Channel::setLimit(int l)
 {
     userLimit = l;
+}
+
+bool Channel::getisInviteOnly() const
+{
+    return isInviteOnly;
+}
+
+bool Channel::hasKey() const
+{
+    return !key.empty();
+}
+
+const std::string& Channel::getKey() const
+{
+    return key;
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   privatemsg.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
+/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/22 17:29:05 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/26 02:04:04 by iltellat         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,13 +14,8 @@
 #include <vector>
 #include <sys/socket.h>
 #include "Errors.hpp"
-#include "channel/Channel.hpp"
+#include "../channel/Channel.hpp"
 #include "Server.hpp"
-
-// void sendToClient(int fd, const std::string &msg)
-// {
-// 	send(fd, msg.c_str(), msg.size(), 0);
-// }
 
 std::vector<std::string> splitUsers(std::string s)
 {
@@ -29,7 +24,8 @@ std::vector<std::string> splitUsers(std::string s)
 
 	for(int i = 0; i < s.length(); i++)
 	{
-		if (i == ',')
+		//fixed by ilyas old (if (i == ','))
+		if (s[i] == ',')
 		{
 			result.push_back(str);
 			str.clear();
@@ -90,7 +86,16 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param, std::string &
 				sendToClient(fd, ERR_NOSUCHNICK);
 				return ;
 			}
-			_channels[*it].broadcast(msg, fd);
+			/*
+				for channels msg should be like:
+				:nick!user@localhost PRIVMSG #channel :hello everyone
+				This way client knows where to direct the message exactly hit kayb9a 3ndk l7e9 tsift direct msg 3adi
+			*/
+			string format = ":" + clients[fd].getNickname() + "!"
+							+ clients[fd].getUsername() + "@localhost PRIVMSG " + *it + " :" + msg;
+			//=============
+			cout << format << endl;
+			_channels[*it].broadcast(format, fd);
 		}
 		else
 		{

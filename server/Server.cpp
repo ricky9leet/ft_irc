@@ -149,17 +149,17 @@ void Server::parseCommand(int fd, const std::string& line)
     std::cout << "CMD: " << cmd[0] << std::endl;
     for (size_t i = 1; i < cmd.size(); i++)
         std::cout << "param[" << i << "]: " << cmd[i] << std::endl;
-    executeCommand(fd, cmd);
+    executeCommand(fd, cmd, line);
 }
 
 void    Server::sendToClient(int fd, string msg)
 {
     msg+="\r\n";
-    if (send(fd, msg.c_str(), msg.size(), 0) < -1)
+    if (send(fd, msg.c_str(), msg.size(), 0) <= -1)
         throw runtime_error("send: can't send msg to client");
 }
 
-void	Server::executeCommand(int fd, vector<string> &cmd)
+void	Server::executeCommand(int fd, vector<string> &cmd, string line)
 {
     if (cmd.empty())
         return;
@@ -171,9 +171,10 @@ void	Server::executeCommand(int fd, vector<string> &cmd)
     else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
     else {
         if (cmd[0] == "WHOIS") handleWHOIS(fd, cmd);
-        else if (cmd[0] == "PRIVMSG");
+        else if (cmd[0] == "PRIVMSG") handleprvmsg(fd, cmd, line);
         else if (cmd[0] == "JOIN")
         {
+            joinCommand(clients[fd], cmd);
         }
         else if (cmd[0] == "MODE")
         {
