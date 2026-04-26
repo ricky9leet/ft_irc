@@ -58,7 +58,7 @@ class Server {
 
 
 
-		void handleprvmsg(int fd, std::vector<std::string> &param, std::string &line);
+		void handleprvmsg(int fd, std::vector<std::string> &param);
 		void handleTopic(int fd, std::vector<std::string> &param, std::string &fullmsg);
 		void handleMode(int fd, std::vector<std::string> &param);
 		

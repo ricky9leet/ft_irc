@@ -1,10 +1,10 @@
 CPP     = c++
 RM      = rm -rf
 FLAGS   = -fsanitize=address #-Wall -Wextra -Werror -std=c++98
-SRC     = main.cpp Server.cpp Client.cpp authentication.cpp privatemsg.cpp ../join/join.cpp ../channel/Channel.cpp
+SRC     = main.cpp Server.cpp Client.cpp authentication.cpp privatemsg.cpp ../join/join.cpp ../channel/Channel.cpp Mode.cpp
 OBJ     = $(SRC:.cpp=.o)
 NAME    = ircserv
-HEADERS = Server.hpp Client.hpp
+HEADERS = Server.hpp Client.hpp Errors.hpp ../channel/Channel.hpp
 
 all: $(NAME)
 

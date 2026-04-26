@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   privatemsg.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/26 02:04:04 by iltellat         ###   ########.fr       */
+/*   Updated: 2026/04/26 16:40:51 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,6 @@ std::vector<std::string> splitUsers(std::string s)
 
 	for(int i = 0; i < s.length(); i++)
 	{
-		//fixed by ilyas old (if (i == ','))
 		if (s[i] == ',')
 		{
 			result.push_back(str);
@@ -52,7 +51,7 @@ std::string splitMsg(std::string &line)
 	return (msg);
 }
 
-void Server::handleprvmsg(int fd, std::vector<std::string> &param, std::string &line)
+void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 {
 	if (param.size() == 1)
 	{
@@ -76,7 +75,7 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param, std::string &
 	}
 	
 	std::vector<std::string> users = splitUsers(param[1]);
-	std::string msg = splitMsg(line);
+	std::string msg = param[2];
 	for(std::vector<std::string>::iterator it = users.begin(); it != users.end(); it++)
 	{
 		if ((*it)[0] == '#')
