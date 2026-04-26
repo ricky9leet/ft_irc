@@ -58,10 +58,13 @@ void Server::handleUSER(int fd, vector<string> &cmd)
     if (cmd.size() < 5)
         return sendToClient(fd, ":irc 461 USER :Not enough parameters");
 
+// added hostname variable needed for prefix
     std::string username = cmd[1];
+    std::string hostname = cmd[3];
     std::string realname = cmd[4];
 
     client.setUser(username);
+    client.setHostname(hostname);
     client.setRealname(realname);
 
     if (client.isAuthenticated() && client.hasNick() && !client.isRegistered())

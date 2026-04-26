@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/26 16:53:30 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 00:41:36 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,31 +17,31 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
 {
     if (param.size() == 1)
     {
-        sendToClient(fd, ERR_NEEDMOREPARAMS);
+        sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
         return ;
     }
     
     if (!_channels.count(param[1]))
     {
-        sendToClient(fd, ERR_NOSUCHCHANNEL);
+        sendToClient(fd, ":ft_irc 403 " + clients[fd].getNickname() + " " + param[1] + " " + ERR_NOSUCHCHANNEL);
         return ;
     }
     
     if (!_channels[param[1]].hasClient(fd))
     {
-        sendToClient(fd, ERR_NOTONCHANNEL);
+        sendToClient(fd, ":ft_irc 442 " + clients[fd].getNickname() + " " + param[1] + " " + ERR_NOTONCHANNEL);
         return ;
     }
     
     if (param.size() == 2)
     {
-        sendToClient(fd, _channels[param[1]].getModesString());
+        sendToClient(fd, ":ft_irc 324 " + clients[fd].getNickname() + " " + param[1] + " " + _channels[param[1]].getModesString());
         return ;
     }
 
     if (!_channels[param[1]].isOperator(fd))
     {
-        sendToClient(fd, ERR_CHANOPRIVSNEEDED);
+        sendToClient(fd, ":ft_irc 482 " + clients[fd].getNickname() + " " + param[1] + " " +  ERR_CHANOPRIVSNEEDED);
         return ;
     }
 
@@ -54,7 +54,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     
     if (modeStr.empty() || (modeStr[0] != '+' && modeStr[0] != '-'))
     {
-        sendToClient(fd, ERR_UNKNOWNMODE);
+        sendToClient(fd, ":ft_irc 472 " + clients[fd].getNickname() + " " + modeStr[0] + " " + ERR_UNKNOWNMODE);
         return ;
     }    
     
@@ -96,7 +96,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                 {
                     if (paramIdx >= param.size())
                     {
-                        sendToClient(fd, ERR_NEEDMOREPARAMS);
+                        sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
                         break;
                     }
                     std::string key = param[paramIdx++];
@@ -117,21 +117,21 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                         lastMode = mode;
                     }
                 }
-                appliyedModes += "t";
+                appliyedModes += "k";
                 break;
             }
             case ('o'):
             {
                 if (paramIdx >= param.size())
                 {
-                    sendToClient(fd, ERR_NEEDMOREPARAMS);
+                    sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
                     break;
                 }
                 std::string clientnick = param[paramIdx++];
                 Client *targetClient = getClientByNick(clientnick);
                 if (!targetClient || !_channels[param[1]].hasClient(targetClient->getFd()))
                 {
-                    sendToClient(fd, ERR_NOSUCHNICK);
+                    sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + clientnick + " " + ERR_NOSUCHNICK);
                     break;
                 }
                 if (mode)
@@ -154,7 +154,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                 {
                     if (paramIdx >= param.size())
                     {
-                        sendToClient(fd, ERR_NEEDMOREPARAMS);
+                        sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
                         break;
                     }
                     std::stringstream ss(param[paramIdx]);
@@ -185,14 +185,15 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
             }
             default:
             {
-                sendToClient(fd, ERR_UNKNOWNMODE);
+                sendToClient(fd, ":ft_irc 472 " + clients[fd].getNickname() + " " + m + " " + ERR_UNKNOWNMODE);
                 break;
             }
         }
     }
     if (!appliyedModes.empty())
     {
-        std::string finalMsg = appliyedModes + appliyedParams;
+        std::string finalMsg = ":" + getPrefix(fd) + " MODE " + param[1] + " " + appliyedModes + appliyedParams + "\r\n";
         _channels[param[1]].broadcast(finalMsg, fd);
+        sendToClient(fd, finalMsg);
     }
 }

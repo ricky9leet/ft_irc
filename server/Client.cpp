@@ -64,3 +64,11 @@ void Client::setAuthenticated() { authenticated = true; }
 void Client::setRegistered() { registered = true; }
 bool Client::hasNick() const { return !nickname.empty(); }
 bool Client::hasUser() const { return !user_name.empty(); }
+
+// added this functions to build prefix which is necessary for replies
+void Client::setHostname(string host) { hostname = host; }
+
+string Client::getPrefix() const
+{
+    return (nickname + "!" + user_name + "@" + hostname);
+}

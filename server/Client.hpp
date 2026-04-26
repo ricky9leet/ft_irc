@@ -13,6 +13,7 @@ class Client {
         string real_name;
         string user_name;
         string buff;
+        string hostname;
         bool authenticated;
         bool registered;
         Client(int fd, string nickname, string realname, string username);
@@ -38,4 +39,8 @@ class Client {
         void setRegistered();
         bool hasNick() const;
         bool hasUser() const;
+
+        // added this functions to build prefix which is necessary for replies
+        string getPrefix() const;
+        void setHostname(string host);
 };

@@ -64,4 +64,6 @@ class Server {
 		
 		Client *getClientByNick(const std::string &nick);
 
+		// added this functions to build prefix which is necessary for replies
+		string getPrefix(int fd) const;
 };
