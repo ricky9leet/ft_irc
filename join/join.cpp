@@ -50,11 +50,11 @@ void Server::joinSingleChannel(Client &client,
         sendToClient(client.getFd(), err);
         return;
     }
-
+    cout << channel.getKey() << endl;
+    cout << key << endl;
     if (channel.hasKey() && channel.getKey() != key)
     {
-        std::string err = "475 " + channelName + " :Cannot join channel (+k)\r\n";
-        sendToClient(client.getFd(), err.c_str());
+        sendToClient(client.getFd(), ":ft_irc 475 " + client.getNickname() + " " + channelName + " :Cannot join channel (+k)");
         return;
     }
 
