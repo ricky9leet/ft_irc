@@ -195,3 +195,11 @@ Client *Server::getClientByNick(const std::string &nick)
     }
     return (NULL);
 }
+
+// added this functions to build prefix which is necessary for replies
+string Server::getPrefix(int fd) const
+{
+    if (!clients.count(fd))
+        return ("");
+    return (clients.at(fd).getPrefix());
+}
