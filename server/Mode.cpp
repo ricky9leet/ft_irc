@@ -6,12 +6,12 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/22 17:26:29 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/26 16:53:30 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
-#include "privatemsg.cpp"
+#include "Errors.hpp"
 
 void Server::handleMode(int fd, std::vector<std::string> &param)
 {
@@ -58,7 +58,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
         return ;
     }    
     
-    for(size_t i; i < modeStr.length(); i++)
+    for(size_t i = 0; i < modeStr.length(); i++)
     {
         char m = modeStr[i];
         if (m == '+') {mode = true; continue;}

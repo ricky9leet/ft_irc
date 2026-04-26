@@ -171,14 +171,12 @@ void	Server::executeCommand(int fd, vector<string> &cmd, string line)
     else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
     else {
         if (cmd[0] == "WHOIS") handleWHOIS(fd, cmd);
-        else if (cmd[0] == "PRIVMSG") handleprvmsg(fd, cmd, line);
+        else if (cmd[0] == "PRIVMSG") handleprvmsg(fd, cmd);
         else if (cmd[0] == "JOIN")
         {
             joinCommand(clients[fd], cmd);
         }
-        else if (cmd[0] == "MODE")
-        {
-        }
+        else if (cmd[0] == "MODE") handleMode(fd, cmd);
         else if (cmd[0] == "TOPIC")
         {
         }
