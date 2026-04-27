@@ -13,7 +13,7 @@
 
 //topic errors
 #define ERR_NEEDMOREPARAMS ":Not enough parameters"
-#define RPL_NOTOPIC "<channel> :No topic is set"
+#define RPL_NOTOPIC ":No topic is set"
 #define ERR_CHANOPRIVSNEEDED ":You're not channel operator"
 #define ERR_NOTONCHANNEL ":You're not on that channel"
 #define ERR_NOSUCHCHANNEL ":No such channel"

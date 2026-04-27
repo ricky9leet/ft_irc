@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 16:31:45 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/19 00:36:27 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 15:40:18 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,26 +17,26 @@ void Server::handleTopic(int fd, std::vector<std::string> &param, std::string &l
 {
     if (param.size() == 1)
     {
-        sendToClient(fd, ERR_NEEDMOREPARAMS);
+        sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
         return ;
     }
     
     if (!_channels.count(param[1]))
     {
-        sendToClient(fd, ERR_NOSUCHCHANNEL);
+        sendToClient(fd, ":ft_irc 403 " + clients[fd].getNickname() + " " + param[1] + " " + ERR_NOSUCHCHANNEL);
         return;
     }
     
     if (!_channels[param[1]].hasClient(fd))
     {
-        sendToClient(fd, ERR_NOTONCHANNEL);
+        sendToClient(fd, ":ft_irc 442 " + clients[fd].getNickname() + " " + param[1] + " " + ERR_NOTONCHANNEL);
         return ;
     }
     
     if (param.size() == 2)
     {
         if (_channels[param[1]].getTopic().empty())
-            sendToClient(fd, RPL_NOTOPIC);
+            sendToClient(fd, ":ft_irc 331 " + clients[fd].getNickname() + " " + param[1] + " " + RPL_NOTOPIC);
         else
             sendToClient(fd, _channels[param[1]].getTopic());
         return ;
