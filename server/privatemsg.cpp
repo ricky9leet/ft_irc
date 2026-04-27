@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 16:06:19 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 19:25:09 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,56 +55,57 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 {
 	if (param.size() == 1)
 	{
-		sendToClient(fd, ERR_NORECIPIENT);
+		sendToClient(fd, ":ft_irc 411 " + clients[fd].getNickname() + " " + ERR_NORECIPIENT);
 		return ;
 	}
 	
 	if (param.size() == 2)
 	{
 		if (param[1][0] == ':')
-			sendToClient(fd, ERR_NORECIPIENT);
+			sendToClient(fd, ":ft_irc 411 " + clients[fd].getNickname() + " " + ERR_NORECIPIENT);
 		else
-			sendToClient(fd, ERR_NOTEXTTOSEND);
+			sendToClient(fd, ":ft_irc 412 " + clients[fd].getNickname() + " " + ERR_NOTEXTTOSEND);
 		return ;
 	}
 
 	if (param[2][0] != ':')
 	{
-		sendToClient(fd, ERR_NOTEXTTOSEND);
+		sendToClient(fd, ":ft_irc 412 " + clients[fd].getNickname() + " " + ERR_NOTEXTTOSEND);
 		return ;
 	}
 	
 	std::vector<std::string> users = splitUsers(param[1]);
-	std::string msg = param[2];
+	std::string msg = splitMsg(param[2]);
 	for(std::vector<std::string>::iterator it = users.begin(); it != users.end(); it++)
 	{
 		if ((*it)[0] == '#')
 		{
 			if (!_channels.count(*it))
 			{
-				sendToClient(fd, ERR_NOSUCHNICK);
+				sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + param[1] + " "+ ERR_NOSUCHNICK);
 				return ;
 			}
-			/*
-				for channels msg should be like:
-				:nick!user@localhost PRIVMSG #channel :hello everyone
-				This way client knows where to direct the message exactly hit kayb9a 3ndk l7e9 tsift direct msg 3adi
-			*/
-			string format = ":" + clients[fd].getNickname() + "!"
-							+ clients[fd].getUsername() + "@localhost PRIVMSG " + *it + " :" + msg;
-			//=============
-			cout << format << endl;
-			_channels[*it].broadcast(format, fd);
+
+			if (!_channels[*it].hasClient(fd))
+			{
+				sendToClient(fd, ":ft_irc 404 " + clients[fd].getNickname() + " " + param[1] + ERR_CANNOTSENDTOCHAN);
+				return ;
+			}
+
+			_channels[*it].broadcast(":" + getPrefix(fd) + " PRIVMSG " + *it + " :" + msg, fd);
 		}
 		else
 		{
 			Client *dest = getClientByNick(*it);
 			if (!dest)
 			{
-				sendToClient(fd, ERR_NOSUCHNICK);
+				string kk = ":ft_irc 401 " + clients[fd].getNickname() + " : "  + *it;
+				sendToClient(fd, kk);
 				return ;
 			}
-			sendToClient(dest->getFd(), msg);
+			
+			std::string format = ":" + clients[fd].getNickname() + " PRIVMSG " + *it + " :" + msg;
+			sendToClient(dest->getFd(), format);
 		}
 	}
 }

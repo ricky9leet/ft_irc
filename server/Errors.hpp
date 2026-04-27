@@ -2,9 +2,9 @@
 
 //<> needs to be replaced 
 //privmsg errors
-#define ERR_NORECIPIENT ":No recipient given (<command>)"
+#define ERR_NORECIPIENT ":No recipient given (PRIVMSG)"
 #define ERR_NOTEXTTOSEND ":No text to send"
-#define ERR_CANNOTSENDTOCHAN "<channel name> :Cannot send to channel"
+#define ERR_CANNOTSENDTOCHAN ":Cannot send to channel"
 #define ERR_WILDTOPLEVEL "<mask> :Wildcard in toplevel domain"
 #define ERR_NOSUCHNICK ":No such nick/channel"
 #define RPL_AWAY "<nick> :<away message>"

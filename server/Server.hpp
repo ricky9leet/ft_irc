@@ -61,9 +61,9 @@ class Server {
 		void handleprvmsg(int fd, std::vector<std::string> &param);
 		void handleTopic(int fd, std::vector<std::string> &param);
 		void handleMode(int fd, std::vector<std::string> &param);
-		std::string splitMsg(std::string &line);
 		
 		Client *getClientByNick(const std::string &nick);
+		std::string splitMsg(std::string &line);
 
 		// added this functions to build prefix which is necessary for replies
 		string getPrefix(int fd) const;
