@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 00:41:36 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 15:34:47 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,12 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     {
         sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
         return ;
+    }
+
+    if (param[1][0] != '#')
+    {
+        sendToClient(fd, ":ft_irc 502 " +  clients[fd].getNickname() + " :Cannot change mode for other users");
+        return;
     }
     
     if (!_channels.count(param[1]))
