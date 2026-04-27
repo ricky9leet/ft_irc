@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 15:34:47 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 21:45:03 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -163,7 +163,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                         sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
                         break;
                     }
-                    std::stringstream ss(param[paramIdx]);
+                    std::stringstream ss(param[paramIdx++]);
                     int i;
                     char extra;
                     if (!(ss >> i) || (ss >> extra) || i <= 0)
