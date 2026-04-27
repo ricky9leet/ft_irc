@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/26 16:40:51 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 16:06:19 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ std::vector<std::string> splitUsers(std::string s)
 	return (result);
 }
 
-std::string splitMsg(std::string &line)
+std::string Server::splitMsg(std::string &line)
 {
 	std::string msg;
 

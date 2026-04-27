@@ -70,6 +70,7 @@ bool Channel::isTopicRestricted() const
 void Channel::setTopic(std::string &tpc)
 {
     topic = tpc;
+	std::cout << topic << std::endl;
 }
 
 void Channel::addInvitedClient(Client* client)

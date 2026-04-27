@@ -6,14 +6,14 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 16:31:45 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 15:40:18 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/27 16:25:27 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "privatemsg.cpp"
 #include "Server.hpp"
+#include "Errors.hpp"
 
-void Server::handleTopic(int fd, std::vector<std::string> &param, std::string &line)
+void Server::handleTopic(int fd, std::vector<std::string> &param)
 {
     if (param.size() == 1)
     {
@@ -44,18 +44,12 @@ void Server::handleTopic(int fd, std::vector<std::string> &param, std::string &l
     
     if (!_channels[param[1]].isOperator(fd) && _channels[param[1]].isTopicRestricted())
     {
-        sendToClient(fd, ERR_CHANOPRIVSNEEDED);
+        sendToClient(fd, ":ft_irc 482 " + clients[fd].getNickname() + " " + param[1] + " " + ERR_CHANOPRIVSNEEDED);
         return ;
     }
 
-    if (param[2][0] != ':')
-    {
-        _channels[param[1]].setTopic(param[2]);
-        _channels[param[1]].broadcast((clients[fd].getNickname() + " TOPIC " + param[1] + " : " + param[2]), fd);
-        return ;
-    }
-    
-    std::string new_topic = splitMsg(line);
+    std::string new_topic = splitMsg(param[2]);
     _channels[param[1]].setTopic(new_topic);
-    _channels[param[1]].broadcast((clients[fd].getNickname() + " TOPIC " + param[1] + " : " + new_topic), fd);
+    _channels[param[1]].broadcast((":" + getPrefix(fd) + " TOPIC " + param[1] + " :" + new_topic), fd);
+	sendToClient(fd, (":" + getPrefix(fd) + " TOPIC " + param[1] + " :" + new_topic));
 }
