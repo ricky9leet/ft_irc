@@ -177,7 +177,9 @@ void	Server::executeCommand(int fd, vector<string> &cmd, string line)
             joinCommand(clients[fd], cmd);
         }
         else if (cmd[0] == "MODE") handleMode(fd, cmd);
-        else if (cmd[0] == "TOPIC") handleTopic(fd, cmd);
+        else if (cmd[0] == "TOPIC")
+        {
+        }
     }    
 }
 
