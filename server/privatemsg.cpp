@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 19:25:09 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/28 18:43:42 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,14 +82,14 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 		{
 			if (!_channels.count(*it))
 			{
-				sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + param[1] + " "+ ERR_NOSUCHNICK);
-				return ;
+				sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + *it + " "+ ERR_NOSUCHNICK);
+				continue;
 			}
 
 			if (!_channels[*it].hasClient(fd))
 			{
-				sendToClient(fd, ":ft_irc 404 " + clients[fd].getNickname() + " " + param[1] + ERR_CANNOTSENDTOCHAN);
-				return ;
+				sendToClient(fd, ":ft_irc 404 " + clients[fd].getNickname() + " " + *it + ERR_CANNOTSENDTOCHAN);
+				continue;
 			}
 
 			_channels[*it].broadcast(":" + getPrefix(fd) + " PRIVMSG " + *it + " :" + msg, fd);
@@ -101,7 +101,7 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 			{
 				string kk = ":ft_irc 401 " + clients[fd].getNickname() + " : "  + *it;
 				sendToClient(fd, kk);
-				return ;
+				continue;
 			}
 			
 			std::string format = ":" + clients[fd].getNickname() + " PRIVMSG " + *it + " :" + msg;
