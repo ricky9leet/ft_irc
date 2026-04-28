@@ -23,8 +23,8 @@ void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
 
     if (!channel.hasClient(client.getFd()))
     {
-        std::string error = "442 " + channelName + " :You're not on that channel\r\n";
-        send(client.getFd(), error.c_str(), error.size(), 0);
+        std::string error = ":ft_irc 442 " + client.getNickname() + " " + channelName + " :You're not on that channel";
+		sendToClient(client.getFd(), error);
         return;
     }
 

@@ -30,7 +30,8 @@ void Server::joinSingleChannel(Client &client,
         it = _channels.find(channelName);
 
         Channel &newChannel = it->second;
-
+		
+		newChannel.setKey(key);
         newChannel.addClient(client);
         newChannel.addOperator(client);
 
@@ -54,7 +55,7 @@ void Server::joinSingleChannel(Client &client,
     cout << key << endl;
     if (channel.hasKey() && channel.getKey() != key)
     {
-        sendToClient(client.getFd(), ":ft_irc 47500 " + client.getNickname() + " " + channelName + " :Cannot join channel (+k)");
+        sendToClient(client.getFd(), ":ft_irc 475 " + client.getNickname() + " " + channelName + " :Cannot join channel (+k)");
         return;
     }
 
