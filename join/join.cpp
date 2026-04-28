@@ -18,7 +18,7 @@ void Server::joinSingleChannel(Client &client,
 {
     if (channelName.empty() || channelName[0] != '#')
     {
-        std::string error = "403 " + channelName + " :No such channel";
+        std::string error = ":ft_irc 403 " + client.getNickname() + " " + channelName + " :No such channel";
         sendToClient(client.getFd(), error);
         return;
     }
@@ -46,7 +46,7 @@ void Server::joinSingleChannel(Client &client,
 
     if (channel.getisInviteOnly() && !channel.isInvited(client.getFd()))
     {
-        std::string err = "473 " + channelName + " :Cannot join channel (+i)\r\n";
+        std::string err = ":ft_irc 473 " + client.getNickname() + " " + channelName + " :Cannot join channel (+i)";
         sendToClient(client.getFd(), err);
         return;
     }
@@ -54,7 +54,7 @@ void Server::joinSingleChannel(Client &client,
     cout << key << endl;
     if (channel.hasKey() && channel.getKey() != key)
     {
-        sendToClient(client.getFd(), ":ft_irc 475 " + client.getNickname() + " " + channelName + " :Cannot join channel (+k)");
+        sendToClient(client.getFd(), ":ft_irc 47500 " + client.getNickname() + " " + channelName + " :Cannot join channel (+k)");
         return;
     }
 
