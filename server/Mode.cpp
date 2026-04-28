@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/28 16:54:55 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/28 17:00:16 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -191,6 +191,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                     }
                 }
                 appliyedModes += 'l';
+				break;
             }
             default:
             {

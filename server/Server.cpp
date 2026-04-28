@@ -178,6 +178,8 @@ void	Server::executeCommand(int fd, vector<string> &cmd, string line)
         }
         else if (cmd[0] == "MODE") handleMode(fd, cmd);
         else if (cmd[0] == "TOPIC") handleTopic(fd, cmd);
+		else if (cmd[0] == "INVITE") inviteCommand(clients[fd], cmd);
+		else if (cmd[0] == "KICK") kickCommand(clients[fd], cmd);
     }    
 }
 
