@@ -6,8 +6,7 @@ Server::Server(string port, string password)
     char *end;
     errno = 0;
     long val = std::strtol(port.c_str(), &end, 10);
-    if (errno == ERANGE || (val > INT_MAX || val < INT_MIN)
-        || (val < 1024 || val > 65535))
+    if (errno == ERANGE || (val > INT_MAX || val < INT_MIN) || (val < 1024 || val > 65535))
         throw runtime_error("port isn't a valid value");
     this->port = static_cast<int>(val);
     this->password = password;
@@ -18,11 +17,18 @@ Server::Server(string port, string password)
 
 Server::~Server()
 {
-    std::cout << "Server is shutting down..." << std::endl;
+    std::cout << "\nServer is shutting down..." << std::endl;
+}
+
+void signal_handler(int sig)
+{
 }
 
 void Server::init()
 {
+    signal(SIGINT, signal_handler);
+    signal(SIGQUIT, SIG_IGN);
+
     listen_fd = socket(AF_INET, SOCK_STREAM, 0);
 
     if (listen_fd < 0)
@@ -53,8 +59,12 @@ void Server::run()
     while (1337)
     {
         if (poll(poll_fds.data(), poll_fds.size(), -1) < 0)
+        {
+            if (errno == EINTR)
+                throw runtime_error("CTRL+C recieved");
             throw runtime_error("poll: can't recieve data");
-        //size can change while looping
+        }
+        // size can change while looping
         size_t size = poll_fds.size();
         for (size_t i = 0; i < size; i++)
         {
@@ -78,13 +88,10 @@ void Server::acceptClient(vector<pollfd> &fds)
 
     clients[client_fd] = Client(client_fd);
 
-
     pollfd p = {};
     p.fd = client_fd;
     p.events = POLLIN;
     fds.push_back(p);
-
-    cout << "New Client : " << client_fd << endl;
 }
 
 void Server::handleClient(int fd)
@@ -99,7 +106,7 @@ void Server::handleClient(int fd)
     }
 
     std::string &buf = clients[fd].getBuff();
-    
+
     buf.append(buffer, bytes);
 
     size_t pos;
@@ -107,7 +114,15 @@ void Server::handleClient(int fd)
     {
         std::string raw = buf.substr(0, pos);
         buf.erase(0, pos + 2);
-        parseCommand(fd, raw);
+        try
+        {
+            parseCommand(fd, raw);
+        }
+        catch (std::exception &e)
+        {
+            break;
+        }
+        cout << "pos :" << pos << endl;
     }
 }
 
@@ -125,7 +140,7 @@ void Server::removeClient(int fd)
     }
 }
 
-void Server::parseCommand(int fd, const std::string& line)
+void Server::parseCommand(int fd, const std::string &line)
 {
     std::istringstream iss(line);
 
@@ -152,26 +167,34 @@ void Server::parseCommand(int fd, const std::string& line)
     executeCommand(fd, cmd, line);
 }
 
-void    Server::sendToClient(int fd, string msg)
+void Server::sendToClient(int fd, string msg)
 {
-    msg+="\r\n";
+    msg += "\r\n";
     if (send(fd, msg.c_str(), msg.size(), 0) <= -1)
         throw runtime_error("send: can't send msg to client");
 }
 
-void	Server::executeCommand(int fd, vector<string> &cmd, string line)
+void Server::executeCommand(int fd, vector<string> &cmd, string line)
 {
     if (cmd.empty())
         return;
 
-    if (cmd[0] == "PASS") handlePASS(fd, cmd);
-    else if (cmd[0] == "NICK") handleNICK(fd, cmd);
-    else if (cmd[0] == "USER") handleUSER(fd, cmd);
-    else if (cmd[0] == "PING") handlePING(fd, cmd);
-    else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
-    else {
-        if (cmd[0] == "WHOIS") handleWHOIS(fd, cmd);
-        else if (cmd[0] == "PRIVMSG") handleprvmsg(fd, cmd);
+    if (cmd[0] == "PASS")
+        handlePASS(fd, cmd);
+    else if (cmd[0] == "NICK")
+        handleNICK(fd, cmd);
+    else if (cmd[0] == "USER")
+        handleUSER(fd, cmd);
+    else if (cmd[0] == "PING")
+        handlePING(fd, cmd);
+    else if (cmd[0] == "QUIT")
+        handleQUIT(fd, cmd);
+    else
+    {
+        if (cmd[0] == "WHOIS")
+            handleWHOIS(fd, cmd);
+        else if (cmd[0] == "PRIVMSG")
+            handleprvmsg(fd, cmd);
         else if (cmd[0] == "JOIN")
         {
             joinCommand(clients[fd], cmd);
@@ -185,7 +208,7 @@ void	Server::executeCommand(int fd, vector<string> &cmd, string line)
 
 Client *Server::getClientByNick(const std::string &nick)
 {
-    for(std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); it++)
+    for (std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); it++)
     {
         if (it->second.getNickname() == nick)
         {

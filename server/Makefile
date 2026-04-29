@@ -1,6 +1,6 @@
 CPP     = c++
 RM      = rm -rf
-FLAGS   = -fsanitize=address #-Wall -Wextra -Werror -std=c++98
+FLAGS   = -g3 -O0 #-fsanitize=address #-Wall -Wextra -Werror -std=c++98
 SRC     = main.cpp Server.cpp Client.cpp authentication.cpp privatemsg.cpp Topic.cpp\
 		../join/join.cpp ../channel/Channel.cpp Mode.cpp ../invite/invite.cpp ../kick/kick.cpp
 OBJ     = $(SRC:.cpp=.o)

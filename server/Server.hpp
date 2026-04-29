@@ -16,6 +16,7 @@
 #include <sstream>
 #include <limits>
 #include <limits.h>
+#include <signal.h>
 #include "../channel/Channel.hpp"
 #include "../join/join.hpp"
 
