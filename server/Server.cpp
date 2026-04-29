@@ -18,6 +18,13 @@ Server::Server(string port, string password)
 Server::~Server()
 {
     std::cout << "\nServer is shutting down..." << std::endl;
+    for (std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); it++)
+    {
+        if (it->second.getFd() > 0)
+            close(it->second.getFd());
+    }
+    if (listen_fd > 0)
+        close(listen_fd);
 }
 
 void signal_handler(int sig)
@@ -58,13 +65,13 @@ void Server::run()
 {
     while (1337)
     {
+        errno = 0;
         if (poll(poll_fds.data(), poll_fds.size(), -1) < 0)
         {
             if (errno == EINTR)
                 throw runtime_error("CTRL+C recieved");
             throw runtime_error("poll: can't recieve data");
         }
-        // size can change while looping
         size_t size = poll_fds.size();
         for (size_t i = 0; i < size; i++)
         {
@@ -114,15 +121,8 @@ void Server::handleClient(int fd)
     {
         std::string raw = buf.substr(0, pos);
         buf.erase(0, pos + 2);
-        try
-        {
-            parseCommand(fd, raw);
-        }
-        catch (std::exception &e)
-        {
-            break;
-        }
-        cout << "pos :" << pos << endl;
+        try { parseCommand(fd, raw); }
+        catch (std::exception &e) { break; }
     }
 }
 
@@ -219,10 +219,20 @@ Client *Server::getClientByNick(const std::string &nick)
     return (NULL);
 }
 
-// added this functions to build prefix which is necessary for replies
 string Server::getPrefix(int fd) const
 {
     if (!clients.count(fd))
         return ("");
     return (clients.at(fd).getPrefix());
 }
+
+// what are containers
+// why do we have different containers
+// what are the types of containers
+// what is STL
+// what are templates
+// iterators
+// algorithms
+// relationship between them
+// 3lach daro
+// LI'HWAK
