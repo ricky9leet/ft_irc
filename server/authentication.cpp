@@ -89,6 +89,14 @@ void	Server::handleQUIT(int fd, vector<string> &cmd)
     string quit_msg = (cmd.size() > 1) ? cmd[1] : "Client quit";
     
     sendToClient(fd, ":irc QUIT :" + quit_msg);
+	for (std::map<string, Channel>::iterator it = _channels.begin(); it != _channels.end(); it++)
+	{
+		if (it->second.hasClient(fd))
+		{
+			it->second.removeClient(fd);
+			cout << "client removed from channel" << endl;
+		}
+	}
     removeClient(fd);
 }
 

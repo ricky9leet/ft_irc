@@ -28,7 +28,7 @@ class Server {
 		string  password;
 		map<int, Client> clients;
 		std::vector<struct pollfd> poll_fds;
-		std::map<std::string, Channel>_channels;
+		std::map<std::string, Channel> _channels;
 	protected:
 		void	handlePASS(int fd, vector<string> &cmd);
 		void	handleNICK(int fd, vector<string> &cmd);
