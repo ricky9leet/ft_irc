@@ -146,3 +146,22 @@ const std::string& Channel::getKey() const
 {
     return key;
 }
+
+
+void Channel::setmembers(int check)
+{
+    if(check == 1)
+        members++;
+    if(check == 0)
+        members--;
+}
+
+int Channel::getmembers() const
+{
+    return members;
+}
+
+int Channel::getuserlitmit() const
+{
+    return userLimit;
+}
