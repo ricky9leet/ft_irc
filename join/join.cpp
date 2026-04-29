@@ -30,10 +30,11 @@ void Server::joinSingleChannel(Client &client,
         it = _channels.find(channelName);
 
         Channel &newChannel = it->second;
-		
-		newChannel.setKey(key);
+
+        newChannel.setKey(key);
         newChannel.addClient(client);
         newChannel.addOperator(client);
+        newChannel.setmembers(1);
 
         std::string joinmsg = ":" + client.getNickname() +
                               "!~" + client.getUsername() +
@@ -61,8 +62,16 @@ void Server::joinSingleChannel(Client &client,
 
     if (channel.hasClient(client.getFd()))
         return;
+    if (channel.getuserlitmit() != 0 && channel.getmembers() >= channel.getuserlitmit())
+    {
+        std::string err = ":ft_irc 471 " + client.getNickname() + " " + channelName + " :Cannot join channel (+l)";
+
+        sendToClient(client.getFd(), err);
+        return;
+    }
 
     channel.addClient(client);
+    channel.setmembers(1);
 
     if (channel.isInvited(client.getFd()))
         channel.removeInvitedClient(client.getFd());

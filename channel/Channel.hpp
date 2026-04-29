@@ -20,6 +20,7 @@ private:
     std::string topic;
     std::string key;
     bool topicRestricted;
+    int members;
     int userLimit;
     
 public:
@@ -55,6 +56,9 @@ public:
     void addInvitedClient(Client* client);
     bool isInvited(int fd) const;
     void removeInvitedClient(int fd);
+    void setmembers(int check);
+    int getuserlitmit() const;
+    int getmembers() const;
 
 };
 
