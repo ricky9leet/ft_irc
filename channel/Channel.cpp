@@ -19,6 +19,7 @@ void Channel::addClient(Client& client)
 void Channel::removeClient(int fd)
 {
     _clients.erase(fd);
+	setmembers(0);
 }
 
 void Channel::removeOperator(int fd)

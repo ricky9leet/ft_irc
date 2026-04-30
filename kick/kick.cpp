@@ -74,5 +74,4 @@ void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
     sendToClient(target->getFd(), kickMsg);
 
     channel.removeClient(target->getFd());
-    channel.setmembers(0);
 }
