@@ -19,7 +19,7 @@ Client::Client(int fd, string nickname, string realname, string username)
 {
     this->fd = fd;
     this->nickname = nickname;
-    this->real_name = real_name;
+    this->real_name = realname;
     this->user_name = username;
     this->authenticated = true;
     this->registered = true;

@@ -7,7 +7,7 @@ int main(int ac, char **av){
             throw runtime_error("./ircserv [port] [password]");
         Server server(av[1], av[2]);
         server.init();
-        server.run();
+        server. run( );
     }
     catch (const std::exception& e) {
         std::cout << e.what() << std::endl;
