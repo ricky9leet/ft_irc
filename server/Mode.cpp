@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/28 19:31:31 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/30 15:18:10 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -199,7 +199,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     }
     if (!appliyedModes.empty())
     {
-        std::string finalMsg = ":" + getPrefix(fd) + " MODE " + param[1] + " " + appliyedModes + appliyedParams + "\r\n";
+        std::string finalMsg = ":" + getPrefix(fd) + " MODE " + param[1] + " " + appliyedModes + appliyedParams;
         _channels[param[1]].broadcast(finalMsg, fd);
         sendToClient(fd, finalMsg);
     }
