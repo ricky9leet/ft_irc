@@ -4,7 +4,7 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 {
     if (tokens.size() < 3)
     {
-        sendToClient(client.getFd(), "461 INVITE :Not enough parameters\r\n");
+        sendToClient(client.getFd(), "461 INVITE :Not enough parameters");
         return;
     }
 
@@ -50,7 +50,8 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 
     if (target == NULL)
     {
-        std::string error = "401 " + nickname + " :No such nick\r\n";
+		std::cout << "hhhh" << std::endl;
+        std::string error = ":ft_irc 401 " + client.getNickname() + " " + nickname + " :No such nick";
         sendToClient(client.getFd(), error);
         return;
     }
@@ -61,13 +62,13 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
                             "!~" +
                             "@localhost INVITE " +
                             target->getNickname() + " :" +
-                            channelName + "\r\n";
+                            channelName;
 
     sendToClient(target->getFd(), inviteMsg);
 
     std::string confirmMsg = "341 " + client.getNickname() +
                              " " + target->getNickname() +
-                             " " + channelName + "\r\n";
+                             " " + channelName;
 
     sendToClient(client.getFd(), confirmMsg);
 }
