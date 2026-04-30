@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   privatemsg.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
+/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/28 18:43:42 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/29 18:54:14 by iltellat         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,14 +85,14 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 				sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + *it + " "+ ERR_NOSUCHNICK);
 				continue;
 			}
-
-			if (!_channels[*it].hasClient(fd))
-			{
-				sendToClient(fd, ":ft_irc 404 " + clients[fd].getNickname() + " " + *it + ERR_CANNOTSENDTOCHAN);
-				continue;
-			}
-
-			_channels[*it].broadcast(":" + getPrefix(fd) + " PRIVMSG " + *it + " :" + msg, fd);
+			/*
+				for channels msg should be like:
+				:nick!user@localhost PRIVMSG #channel :hello everyone
+				This way client knows where to direct the message exactly hit kayb9a 3ndk l7e9 tsift direct msg 3adi
+			*/
+			string format = ":" + clients[fd].getNickname() + "!"
+							+ clients[fd].getUsername() + "@localhost PRIVMSG " + *it + " :" + msg;
+			_channels[*it].broadcast(format, fd);
 		}
 		else
 		{
