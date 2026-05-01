@@ -6,7 +6,7 @@
 /*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 00:41:36 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/04/30 15:18:10 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,9 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
         sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
         return ;
     }
+
+    if (param[1][0] != '#')
+        return;
     
     if (!_channels.count(param[1]))
     {
@@ -157,12 +160,15 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                         sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE " + ERR_NEEDMOREPARAMS);
                         break;
                     }
-                    std::stringstream ss(param[paramIdx]);
+                    std::stringstream ss(param[paramIdx++]);
                     int i;
                     char extra;
                     if (!(ss >> i) || (ss >> extra) || i <= 0)
+					{
+						sendToClient(fd, ":ft_irc 461 " + clients[fd].getNickname() + " MODE :Invalid limit parameter");
                         break;
-                    _channels[param[1]].setLimit(i);
+					}
+					_channels[param[1]].setLimit(i);
                     if (appliyedModes.empty() || lastMode != mode)
                     {
                         appliyedModes += "+";
@@ -182,6 +188,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
                     }
                 }
                 appliyedModes += 'l';
+				break;
             }
             default:
             {
@@ -192,7 +199,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     }
     if (!appliyedModes.empty())
     {
-        std::string finalMsg = ":" + getPrefix(fd) + " MODE " + param[1] + " " + appliyedModes + appliyedParams + "\r\n";
+        std::string finalMsg = ":" + getPrefix(fd) + " MODE " + param[1] + " " + appliyedModes + appliyedParams;
         _channels[param[1]].broadcast(finalMsg, fd);
         sendToClient(fd, finalMsg);
     }

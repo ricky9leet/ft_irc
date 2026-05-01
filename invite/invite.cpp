@@ -4,7 +4,7 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 {
     if (tokens.size() < 3)
     {
-        send(client.getFd(), "461 INVITE :Not enough parameters\r\n", 40, 0);
+        sendToClient(client.getFd(), "461 INVITE :Not enough parameters");
         return;
     }
 
@@ -14,8 +14,8 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
     std::map<std::string, Channel>::iterator chanIt = _channels.find(channelName);
     if (chanIt == _channels.end())
     {
-        std::string error = "403 " + channelName + " :No such channel\r\n";
-        send(client.getFd(), error.c_str(), error.size(), 0);
+        std::string error = ":ft_irc 403 " + client.getNickname() + " " + channelName + " :No such channel";
+        sendToClient(client.getFd(), error);
         return;
     }
 
@@ -23,15 +23,15 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 
     if (!channel.hasClient(client.getFd()))
     {
-        std::string error = "442 " + channelName + " :You're not on that channel\r\n";
-        send(client.getFd(), error.c_str(), error.size(), 0);
+        std::string error = ":ft_irc 442 " + client.getNickname() + " " + channelName + " :You're not on that channel";
+        sendToClient(client.getFd(), error);
         return;
     }
 
     if (!channel.isOperator(client.getFd()))
     {
-        std::string error = "482 " + channelName + " :You're not channel operator\r\n";
-        send(client.getFd(), error.c_str(), error.size(), 0);
+        std::string error = ":ft_irc 482 " + client.getNickname() + " " + channelName + " :You're not channel operator";
+        sendToClient(client.getFd(), error);
         return;
     }
 
@@ -50,8 +50,9 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 
     if (target == NULL)
     {
-        std::string error = "401 " + nickname + " :No such nick\r\n";
-        send(client.getFd(), error.c_str(), error.size(), 0);
+		std::cout << "hhhh" << std::endl;
+        std::string error = ":ft_irc 401 " + client.getNickname() + " " + nickname + " :No such nick";
+        sendToClient(client.getFd(), error);
         return;
     }
 
@@ -61,13 +62,13 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
                             "!~" +
                             "@localhost INVITE " +
                             target->getNickname() + " :" +
-                            channelName + "\r\n";
+                            channelName;
 
-    send(target->getFd(), inviteMsg.c_str(), inviteMsg.size(), 0);
+    sendToClient(target->getFd(), inviteMsg);
 
     std::string confirmMsg = "341 " + client.getNickname() +
                              " " + target->getNickname() +
-                             " " + channelName + "\r\n";
+                             " " + channelName;
 
-    send(client.getFd(), confirmMsg.c_str(), confirmMsg.size(), 0);
+    sendToClient(client.getFd(), confirmMsg);
 }

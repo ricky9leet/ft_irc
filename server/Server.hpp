@@ -16,6 +16,7 @@
 #include <sstream>
 #include <limits>
 #include <limits.h>
+#include <signal.h>
 #include "../channel/Channel.hpp"
 #include "../join/join.hpp"
 
@@ -28,7 +29,7 @@ class Server {
 		string  password;
 		map<int, Client> clients;
 		std::vector<struct pollfd> poll_fds;
-		std::map<std::string, Channel>_channels;
+		std::map<std::string, Channel> _channels;
 	protected:
 		void	handlePASS(int fd, vector<string> &cmd);
 		void	handleNICK(int fd, vector<string> &cmd);
@@ -59,10 +60,11 @@ class Server {
 
 
 		void handleprvmsg(int fd, std::vector<std::string> &param);
-		void handleTopic(int fd, std::vector<std::string> &param, std::string &fullmsg);
+		void handleTopic(int fd, std::vector<std::string> &param);
 		void handleMode(int fd, std::vector<std::string> &param);
 		
 		Client *getClientByNick(const std::string &nick);
+		std::string splitMsg(std::string &line);
 
 		// added this functions to build prefix which is necessary for replies
 		string getPrefix(int fd) const;
