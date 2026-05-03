@@ -54,6 +54,7 @@ void Channel::broadcast(const std::string& message, int senderFd)
         if (fd != senderFd)
             Server::sendToClient(fd, message);
 
+        cout << "Sent to : " << it->second.getNickname() << endl;
         ++it;
     }
 }

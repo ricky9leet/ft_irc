@@ -15,6 +15,7 @@
 #include <poll.h>
 #include <sstream>
 #include <limits>
+#include <fcntl.h>
 #include <limits.h>
 #include <signal.h>
 #include "../channel/Channel.hpp"
