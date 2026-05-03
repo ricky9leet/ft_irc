@@ -22,8 +22,7 @@ public:
     void run();
     
     bool is_bot_command(const string& msg) const;
-    void process_command(const string& sender, const string& target,
-        const string& command);
+    void process_command(const string& target, const string& command);
     void send_to_target(const string& target, const string& message);
 
     void handleHelp(const string& target);

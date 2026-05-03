@@ -27,9 +27,7 @@ Server::~Server()
         close(listen_fd);
 }
 
-void signal_handler(int sig)
-{
-}
+void signal_handler(int sig){}
 
 void Server::init()
 {
@@ -44,7 +42,7 @@ void Server::init()
     if (setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
         throw runtime_error("setsockopt: unable to set socket options");
 
-    sockaddr_in addr;
+    sockaddr_in addr;   
 
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
@@ -106,10 +104,11 @@ void Server::handleClient(int fd)
     char buffer[1024];
     int bytes = recv(fd, buffer, sizeof(buffer), 0);
 
+    cout << bytes << endl;
     if (bytes <= 0)
     {
-        removeClient(fd);
-        return;
+        cout << "Client disconnected or received a signal..." << endl;
+        return removeClient(fd);
     }
 
     std::string &buf = clients[fd].getBuff();
@@ -226,13 +225,3 @@ string Server::getPrefix(int fd) const
     return (clients.at(fd).getPrefix());
 }
 
-// what are containers
-// why do we have different containers
-// what are the types of containers
-// what is STL
-// what are templates
-// iterators
-// algorithms
-// relationship between them
-// 3lach daro
-// LI'HWAK

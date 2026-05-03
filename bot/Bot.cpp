@@ -17,7 +17,7 @@ Bot::Bot(string host, string port, string pass,
     if (this->port <= 0 || this->port > 65535)
         throw runtime_error("port: invalid port");
     this->password = pass;
-    this->channel = channel;
+    this->channel = "#" + channel;
     this->joined = false;
     cout << "Bot created with nick: " << nick << endl;
 }
@@ -85,7 +85,10 @@ void Bot::run()
     {
         int bytes = recv(fd, buff, sizeof(buff), 0);
         if (bytes <= 0)
+        {
+            cout << "Server Disconnected..." << endl;
             break;
+        }
         buffer.append(buff, bytes);
 
         size_t pos;
@@ -114,50 +117,48 @@ void Bot::parse_line(const string &line)
         return;
 
     if (line.compare(0, 6, "PING :") == 0)
-        sendToServer("PONG :" + line.substr(6));
-    else
+        return sendToServer("PONG :" + line.substr(6));
+    
+    istringstream iss(line);
+    string prefix, cmd, target, message, sender, reply_target;
+
+    if (line[0] == ':')
+        iss >> prefix;
+
+    iss >> cmd;
+    if (cmd.empty())
+        return;
+
+    if (!prefix.empty() && prefix[0] == ':')
+        prefix.erase(0, 1);
+
+    if (cmd == "001" && !joined)
     {
-        istringstream iss(line);
-        string prefix, cmd, target, message;
-
-        if (line[0] == ':')
-            iss >> prefix;
-
-        iss >> cmd;
-        if (cmd.empty())
-            return;
-
-        if (!prefix.empty() && prefix[0] == ':')
-            prefix.erase(0, 1);
-
-        if (cmd == "001" && !joined)
-        {
-            sendToServer("JOIN " + channel);
-            joined = true;
-            return;
-        }
-
-        if (cmd != "PRIVMSG")
-            return;
-
-        iss >> target;
-        if (target.empty())
-            return;
-
-        getline(iss, message);
-        if (!message.empty() && message[0] == ' ')
-            message.erase(0, 1);
-        if (!message.empty() && message[0] == ':')
-            message.erase(0, 1);
-
-        if (!is_bot_command(message))
-            return;
-
-        string sender = extract_nick(prefix);
-        string reply_target = (target == getNickname()) ? sender : target;
-
-        process_command(sender, reply_target, message);
+        sendToServer("JOIN " + channel);
+        joined = true;
+        return;
     }
+
+    if (cmd != "PRIVMSG")
+        return;
+
+    iss >> target;
+    if (target.empty())
+        return;
+
+    getline(iss, message);
+    if (!message.empty() && message[0] == ' ')
+        message.erase(0, 1);
+    if (!message.empty() && message[0] == ':')
+        message.erase(0, 1);
+
+    if (!is_bot_command(message))
+        return;
+
+    sender = extract_nick(prefix);
+    reply_target = (target == getNickname()) ? sender : target;
+
+    process_command(reply_target, message);
 }
 
 void Bot::send_to_target(const string &target, const string &message)
@@ -165,10 +166,9 @@ void Bot::send_to_target(const string &target, const string &message)
     sendToServer("PRIVMSG " + target + " :" + message);
 }
 
-void Bot::process_command(const string &sender, const string &target,
+void Bot::process_command(const string &target,
                           const string &command)
 {
-    (void)sender;
     if (command.empty() || command[0] != '!')
         return;
 
