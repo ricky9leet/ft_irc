@@ -1,12 +1,4 @@
 #include "Bot.hpp"
-#include <arpa/inet.h>
-#include <netdb.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#include <iostream>
-#include <sstream>
-#include <stdexcept>
-#include <cstring>
 
 Bot::Bot(string host, string port, string pass,
          string nick, string channel)
@@ -20,6 +12,17 @@ Bot::Bot(string host, string port, string pass,
     this->channel = "#" + channel;
     this->joined = false;
     cout << "Bot created with nick: " << nick << endl;
+    //jokes init
+    jokes.push_back("Wahed mcha ltbib, gal lih: doctor kanhlem kol lila b lmakla. Gal lih: ghir n3ess chba3an.");
+    jokes.push_back("Wahed swlato mo: wach qriti? Gal liha: qrit message dyalk f WhatsApp.");
+    jokes.push_back("Ostad swel tlemid: chno asra3 haja f l3alam? Gal lih: connexion");
+    jokes.push_back("Wahed bkhil tah lih derhem, bqa kay9elleb 3lih hta l9a nsso.");
+    jokes.push_back("Wahed dkhel l9hwa wgalihom 3ndkom wifi? Galo lih: 3ndna atay.");
+    jokes.push_back("Wahed n3ssan f lkhedma, ja lmodir gal lih: chno katdir? Gal lih: kandlem b lmoustaqbal dyal charika.");
+    jokes.push_back("Wahed swlato mrato: wach baqi kathbni? Gal liha: ila kan daw cha3el ah, ila jat facture la.");
+    jokes.push_back("Wahed mcha ychri sa3a, gal lih molhanot: shhal f lwe9t? Gal lih: ila kont kan3ref ma njich nchriha.");
+    jokes.push_back("Wahed dar regime, n9es ghir men sber.");
+    jokes.push_back("Wahed gal lsahbo: 3ndi dikra 9wiya bzzaf. Gal lih: menin? Gal lih: nsit.");
 }
 
 Bot::~Bot()
@@ -36,18 +39,21 @@ void Bot::connect_to_server()
     struct hostent *hst;
 
     fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) throw runtime_error("socket creation failed");
+    if (fd < 0) throw runtime_error("socket: can't create socket");
+
+    if (fcntl(fd, F_SETFL, O_NONBLOCK) < 0)
+        throw runtime_error("fcntl: can't set non blocking mode");
 
     struct sockaddr_in sa = {};
     sa.sin_family = AF_INET;
     sa.sin_port = htons(port);
 
     if (!(hst = gethostbyname(host.c_str())))
-        throw runtime_error("hostname lookup failed");
+        throw runtime_error("gethostbyname: lookup failed");
     memcpy(&sa.sin_addr, hst->h_addr_list[0], hst->h_length);
 
     if (connect(fd, (struct sockaddr*)&sa, sizeof(sa)) < 0)
-        throw runtime_error("connect failed");
+        throw runtime_error("connect: can't connect");
 }
 
 void Bot::sendToServer(const string &line)
@@ -169,46 +175,35 @@ void Bot::process_command(const string &target,
         handleHelp(target);
     else if (cmd_name == "time")
         handleTime(target);
-    else if (cmd_name == "echo")
-        handleEcho(target, args);
-    else if (cmd_name == "users")
-        handleUsers(target);
     else if (cmd_name == "info")
         handleInfo(target, args);
     else if (cmd_name == "ping")
         handlePing(target);
+    else if (cmd_name == "joke")
+        handleJoke(target);
     else
         send_to_target(target, "Unknown command: " + cmd_name + ". Type !help for available commands.");
 }
 
 void Bot::handleHelp(const string &target)
 {
-    send_to_target(target, "Commands: !help, !time, !echo <text>, !users, !info <nick>, !ping");
+    send_to_target(target, "Commands: !help, !time, !info <nick>, !ping");
+}
+
+void Bot::handleJoke(const string &target)
+{
+    send_to_target(target, jokes[std::rand() % 10]);
 }
 
 void Bot::handleTime(const string &target)
 {
     time_t now = time(NULL);
+    cout << now << endl;
     struct tm *timeinfo = localtime(&now);
 
     char time_buf[100];
     strftime(time_buf, sizeof(time_buf), "%Y-%m-%d %H:%M:%S", timeinfo);
     send_to_target(target, "Current server time: " + string(time_buf));
-}
-
-void Bot::handleEcho(const string &target, const string &args)
-{
-    if (args.empty())
-    {
-        send_to_target(target, "Usage: !echo <text>");
-        return;
-    }
-    send_to_target(target, "Echo: " + args);
-}
-
-void Bot::handleUsers(const string &target)
-{
-    send_to_target(target, "Use /NAMES to list users in the channel.");
 }
 
 void Bot::handleInfo(const string &target, const string &nick)

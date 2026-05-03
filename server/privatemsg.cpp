@@ -6,7 +6,7 @@
 /*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/29 18:54:14 by iltellat         ###   ########.fr       */
+/*   Updated: 2026/05/03 22:58:17 by iltellat         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,11 +85,6 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 				sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + *it + " "+ ERR_NOSUCHNICK);
 				continue;
 			}
-			/*
-				for channels msg should be like:
-				:nick!user@localhost PRIVMSG #channel :hello everyone
-				This way client knows where to direct the message exactly hit kayb9a 3ndk l7e9 tsift direct msg 3adi
-			*/
 			string format = ":" + clients[fd].getNickname() + "!"
 							+ clients[fd].getUsername() + "@localhost PRIVMSG " + *it + " :" + msg;
 			_channels[*it].broadcast(format, fd);
@@ -99,8 +94,8 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 			Client *dest = getClientByNick(*it);
 			if (!dest)
 			{
-				string kk = ":ft_irc 401 " + clients[fd].getNickname() + " : "  + *it;
-				sendToClient(fd, kk);
+				string msg = ":ft_irc 401 " + clients[fd].getNickname() + " : "  + *it;
+				sendToClient(fd, msg);
 				continue;
 			}
 			

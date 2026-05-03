@@ -27,12 +27,12 @@ Server::~Server()
         close(listen_fd);
 }
 
-void signal_handler(int sig){}
+
 
 void Server::init()
 {
-    signal(SIGINT, signal_handler);
-    signal(SIGQUIT, SIG_IGN);
+    sockaddr_in addr;
+    pollfd serverpoll = {};
 
     listen_fd = socket(AF_INET, SOCK_STREAM, 0);
 
@@ -44,7 +44,7 @@ void Server::init()
     if (setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
         throw runtime_error("setsockopt: unable to set socket options");
 
-    sockaddr_in addr;   
+     
 
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
@@ -54,8 +54,7 @@ void Server::init()
         throw runtime_error("bind: unable to bind socket");
     if (listen(listen_fd, 128) < 0)
         throw runtime_error("listen: unable to listen");
-
-    pollfd serverpoll = {};
+    
     serverpoll.fd = listen_fd;
     serverpoll.events = POLLIN;
     poll_fds.push_back(serverpoll);
@@ -108,12 +107,8 @@ void Server::handleClient(int fd)
     char buffer[512];
     int bytes = recv(fd, buffer, sizeof(buffer), 0);
 
-    cout << bytes << endl;
     if (bytes <= 0)
-    {
-        cout << "Client disconnected or received a signal..." << endl;
         return removeClient(fd);
-    }
 
     std::string &buf = clients[fd].getBuff();
 
@@ -154,7 +149,6 @@ void Server::parseCommand(int fd, const std::string &line)
     {
         if (word[0] == ':')
         {
-            // std::string trailing = word.substr(1);
             std::string rest;
             std::getline(iss, rest);
             word += rest;
@@ -163,10 +157,6 @@ void Server::parseCommand(int fd, const std::string &line)
         }
         cmd.push_back(word);
     }
-    cout << "====================" << endl;
-    std::cout << "CMD: " << cmd[0] << std::endl;
-    for (size_t i = 1; i < cmd.size(); i++)
-        std::cout << "param[" << i << "]: " << cmd[i] << std::endl;
     executeCommand(fd, cmd, line);
 }
 

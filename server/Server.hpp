@@ -25,12 +25,12 @@ using namespace std;
 
 class Server {
 	private:
-		int	listen_fd;
-		int	port;
-		string  password;
-		map<int, Client> clients;
-		std::vector<struct pollfd> poll_fds;
-		std::map<std::string, Channel> _channels;
+		int						listen_fd;
+		int						port;
+		string					password;
+		map<int, Client>		clients;
+		vector<struct pollfd>	poll_fds;
+		map<string, Channel>	_channels;
 	protected:
 		void	handlePASS(int fd, vector<string> &cmd);
 		void	handleNICK(int fd, vector<string> &cmd);
@@ -38,35 +38,27 @@ class Server {
 		void	handlePING(int fd, vector<string> &cmd);
 		void	handleQUIT(int fd, vector<string> &cmd);
 		void	handleWHOIS(int fd, vector<string> &cmd);
-	public:
-		Server(string port, string password);
-		~Server();
-		void    run();
-		void	init();
-		// /connect localhost 8080 ahmed mike
-		void	acceptClient(vector<pollfd>& fds);
-		void    handleClient(int fd);
-		void	removeClient(int fd);
-		void	executeCommand(int fd, vector<string> &cmd, string line);
-		void	parseCommand(int fd, const std::string& line);
-		static void	sendToClient(int fd, std::string msg);
-	
-
-		//hnemass/ali
 		void	joinCommand(Client& client, const std::vector<std::string>& tokens);
 		void 	inviteCommand(Client& client, const std::vector<std::string>& tokens);
 		void	kickCommand(Client& client, const std::vector<std::string>& tokens);
 		void	joinSingleChannel(Client& client,const std::string& channelName,const std::string& key);
-
-
-
-		void handleprvmsg(int fd, std::vector<std::string> &param);
-		void handleTopic(int fd, std::vector<std::string> &param);
-		void handleMode(int fd, std::vector<std::string> &param);
+		void	handleprvmsg(int fd, std::vector<std::string> &param);
+		void	handleTopic(int fd, std::vector<std::string> &param);
+		void	handleMode(int fd, std::vector<std::string> &param);
+	public:
+		Server(string port, string password);
+		~Server();
+		void   		run();
+		void		init();
+		void		acceptClient(vector<pollfd>& fds);
+		void    	handleClient(int fd);
+		void		removeClient(int fd);
+		void		executeCommand(int fd, vector<string> &cmd, string line);
+		void		parseCommand(int fd, const std::string& line);
+		static void	sendToClient(int fd, std::string msg);
 		
-		Client *getClientByNick(const std::string &nick);
-		std::string splitMsg(std::string &line);
-
-		// added this functions to build prefix which is necessary for replies
-		string getPrefix(int fd) const;
+		
+		Client		*getClientByNick(const std::string &nick);
+		string		splitMsg(std::string &line);
+		string		getPrefix(int fd) const;
 };

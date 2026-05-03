@@ -5,6 +5,16 @@
 #include <cstdlib>
 #include <signal.h>
 #include <string>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <cstring>
+#include <vector>
+#include <fcntl.h>
 
 using namespace std;
 
@@ -16,6 +26,7 @@ private:
     string channel;
     string buffer;
     bool joined;
+    vector<string> jokes;
     
 public:
     Bot(string host, string port, string pass, string nick, string channel);
@@ -28,8 +39,7 @@ public:
 
     void handleHelp(const string& target);
     void handleTime(const string& target);
-    void handleEcho(const string& target, const string& args);
-    void handleUsers(const string& target);
+    void handleJoke(const string& target);
     void handleInfo(const string& target, const string& nick);
     void handlePing(const string& target);
 
