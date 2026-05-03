@@ -3,6 +3,7 @@
 #include "../server/Client.hpp"
 #include <ctime>
 #include <cstdlib>
+#include <signal.h>
 #include <string>
 
 using namespace std;

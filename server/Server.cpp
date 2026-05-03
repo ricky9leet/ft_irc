@@ -40,6 +40,8 @@ void Server::init()
 
     if (listen_fd < 0)
         throw runtime_error("socket: unable to create socket");
+    if (fcntl(listen_fd, F_SETFL, O_NONBLOCK) < 0)
+        throw runtime_error("fcntl: can't set non blocking mode");
     int opt = 1;
     if (setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
         throw runtime_error("setsockopt: unable to set socket options");
@@ -93,6 +95,8 @@ void Server::acceptClient(vector<pollfd> &fds)
     if (client_fd < 0)
         throw runtime_error("accept: can't accept sock");
 
+    if (fcntl(client_fd, F_SETFL, O_NONBLOCK) < 0)
+        throw runtime_error("fcntl: can't set non blocking mode");
     clients[client_fd] = Client(client_fd);
 
     pollfd p = {};
@@ -103,14 +107,11 @@ void Server::acceptClient(vector<pollfd> &fds)
 
 void Server::handleClient(int fd)
 {
-    char buffer[1024];
+    char buffer[512];
     int bytes = recv(fd, buffer, sizeof(buffer), 0);
 
     if (bytes <= 0)
-    {
-        removeClient(fd);
-        return;
-    }
+        return removeClient(fd);
 
     std::string &buf = clients[fd].getBuff();
 

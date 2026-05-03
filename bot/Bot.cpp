@@ -17,7 +17,7 @@ Bot::Bot(string host, string port, string pass,
     if (this->port <= 0 || this->port > 65535)
         throw runtime_error("port: invalid port");
     this->password = pass;
-    this->channel = channel;
+    this->channel = "#" + channel;
     this->joined = false;
     cout << "Bot created with nick: " << nick << endl;
 }
@@ -33,32 +33,21 @@ bool Bot::is_bot_command(const string &msg) const { return !msg.empty() && msg[0
 
 void Bot::connect_to_server()
 {
-    struct addrinfo hints = {};
-    struct addrinfo *result;
-    ostringstream port_ss;
-    port_ss << port;
+    struct hostent *hst;
 
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_STREAM;
+    fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) throw runtime_error("socket creation failed");
 
-    if (getaddrinfo(host.c_str(), port_ss.str().c_str(), &hints, &result) != 0)
-        throw runtime_error("getaddrinfo failed");
+    struct sockaddr_in sa = {};
+    sa.sin_family = AF_INET;
+    sa.sin_port = htons(port);
 
-    fd = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
-    if (fd < 0)
-    {
-        freeaddrinfo(result);
-        throw runtime_error("socket creation failed");
-    }
+    if (!(hst = gethostbyname(host.c_str())))
+        throw runtime_error("hostname lookup failed");
+    memcpy(&sa.sin_addr, hst->h_addr_list[0], hst->h_length);
 
-    if (connect(fd, result->ai_addr, result->ai_addrlen) < 0)
-    {
-        freeaddrinfo(result);
-        close(fd);
-        fd = -1;
+    if (connect(fd, (struct sockaddr*)&sa, sizeof(sa)) < 0)
         throw runtime_error("connect failed");
-    }
-    freeaddrinfo(result);
 }
 
 void Bot::sendToServer(const string &line)
