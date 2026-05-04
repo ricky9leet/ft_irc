@@ -4,6 +4,7 @@ static void confirmRegistration(Client &client, int fd)
 {
     client.setRegistered();
     Server::sendToClient(fd, ":ft_irc 001 " + client.getNickname() + " :Welcome to the IRC server");
+    cout << client.getNickname() << " has logged in" << endl;
 }
 
 void Server::handlePASS(int fd, vector<string> &cmd)
@@ -59,8 +60,7 @@ void Server::handleUSER(int fd, vector<string> &cmd)
 
     client.setUser(cmd[1]);
     client.setHostname(cmd[3]);
-    client.setRealname(cmd[4].c_str() + 1); //skipping : 
-    cout << "Realname " << client.getRealname() << endl;
+    client.setRealname(cmd[4].c_str() + 1);
     if (client.isAuthenticated() && client.hasNick() && !client.isRegistered())
         confirmRegistration(client, fd);
 }

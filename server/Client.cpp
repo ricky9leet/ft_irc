@@ -12,7 +12,6 @@ Client::Client(int fd)
     this->fd = fd;
     this->authenticated = false;
     this->registered = false;
-    cout << "CLient constructor called" << endl;
 }
 
 Client::Client(int fd, string nickname, string realname, string username)
