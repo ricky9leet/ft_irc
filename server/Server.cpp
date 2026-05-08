@@ -5,8 +5,8 @@ Server::Server(string port, string password)
 {
     char *end;
     errno = 0;
-    long val = strtol(port.c_str(), &end, 10);
-    if (errno == ERANGE || (val > INT_MAX || val < INT_MIN) || (val < 1024 || val > 65535))
+    long val = std::strtol(port.c_str(), &end, 10);
+    if (errno == ERANGE || (val > INT_MAX || val < INT_MIN) || (val < 1024 || val > 65535) || *end != '\0')
         throw runtime_error("port isn't a valid value");
     this->port = static_cast<int>(val);
     this->password = password;
