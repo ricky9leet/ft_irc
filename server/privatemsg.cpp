@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   privatemsg.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/05/03 22:58:17 by iltellat         ###   ########.fr       */
+/*   Updated: 2026/05/04 16:47:14 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,18 @@ std::string Server::splitMsg(std::string &line)
 	return (msg);
 }
 
+int checkDCC(std::string &msg)
+{
+	std::istringstream ss(msg);
+	std::string word;
+
+	ss >> word;
+	word.erase(std::remove(word.begin(), word.end(), '\x01'), word.end());
+	if (word == "DCC")
+		return (0);
+	return (1);
+}
+
 void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 {
 	if (param.size() == 1)
@@ -85,6 +97,14 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 				sendToClient(fd, ":ft_irc 401 " + clients[fd].getNickname() + " " + *it + " "+ ERR_NOSUCHNICK);
 				continue;
 			}
+
+			if (!checkDCC(msg))
+			{
+				sendToClient(fd, ":ft_irc 404 " + clients[fd].getNickname() + " " + *it + " "+ ERR_CANNOTSENDTOCHAN);
+				continue;
+			}
+
+			
 			string format = ":" + clients[fd].getNickname() + "!"
 							+ clients[fd].getUsername() + "@localhost PRIVMSG " + *it + " :" + msg;
 			_channels[*it].broadcast(format, fd);
