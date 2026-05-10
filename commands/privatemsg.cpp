@@ -3,18 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   privatemsg.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/05/10 15:23:58 by iltellat         ###   ########.fr       */
+/*   Updated: 2026/05/10 17:06:55 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <iostream>
-#include <vector>
-#include <sys/socket.h>
 #include "Errors.hpp"
-#include "../server/Channel.hpp"
 #include "../server/Server.hpp"
 
 std::vector<std::string> splitUsers(std::string s)
@@ -98,13 +94,18 @@ void Server::handleprvmsg(int fd, std::vector<std::string> &param)
 				continue;
 			}
 
+			if (!_channels[*it].hasClient(fd))
+			{
+        		sendToClient(fd, ":ft_irc 442 " + clients[fd].getNickname() + " " + param[1] + " " + ERR_NOTONCHANNEL);
+				continue;
+			}
+
 			if (!checkDCC(msg))
 			{
 				sendToClient(fd, ":ft_irc 404 " + clients[fd].getNickname() + " " + *it + " "+ ERR_CANNOTSENDTOCHAN);
 				continue;
 			}
 
-			
 			string format = ":" + clients[fd].getNickname() + "!"
 							+ clients[fd].getUsername() + "@localhost PRIVMSG " + *it + " :" + msg;
 			_channels[*it].broadcast(format, fd);

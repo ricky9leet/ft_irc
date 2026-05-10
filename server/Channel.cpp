@@ -109,6 +109,8 @@ std::string Channel::getModesString() const
         ss << " " << userLimit;
         secondString += ss.str();
     }
+	if (secondString.empty())
+		return("");
     return (m + secondString);
 }
 
