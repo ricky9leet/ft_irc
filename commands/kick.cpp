@@ -4,7 +4,7 @@ void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
 {
     if (tokens.size() < 3)
     {
-        sendToClient(client.getFd(), "461 KICK :Not enough parameters");
+        sendToClient(client.getFd(), ":ft_irc 461 KICK :Not enough parameters");
         return;
     }
 
