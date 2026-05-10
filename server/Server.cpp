@@ -71,9 +71,10 @@ void Server::run()
         size_t size = poll_fds.size();
         for (size_t i = 0; i < size; i++)
         {
-            if (poll_fds[i].fd == listen_fd && (poll_fds[i].revents & POLLIN))
+            short revents = poll_fds[i].revents;
+            if (poll_fds[i].fd == listen_fd && (revents & POLLIN))
                 acceptClient(poll_fds);
-            else if (poll_fds[i].revents & POLLIN)
+            else if (revents & POLLIN)
                 handleClient(poll_fds[i].fd);
         }
     }

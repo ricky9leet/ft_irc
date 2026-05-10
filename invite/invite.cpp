@@ -4,7 +4,7 @@ void Server::inviteCommand(Client& client, const std::vector<std::string>& token
 {
     if (tokens.size() < 3)
     {
-        sendToClient(client.getFd(), "461 INVITE :Not enough parameters");
+        sendToClient(client.getFd(), ":ft_irc 461 INVITE :Not enough parameters");
         return;
     }
 

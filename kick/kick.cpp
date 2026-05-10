@@ -4,7 +4,7 @@ void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
 {
     if (tokens.size() < 3)
     {
-        sendToClient(client.getFd(), "461 KICK :Not enough parameters\r\n");
+        sendToClient(client.getFd(), "461 KICK :Not enough parameters");
         return;
     }
 
@@ -50,7 +50,7 @@ void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
 
     if (target == NULL)
     {
-        std::string error = ":ft_irc 401 " + client.getNickname() + " " + nickname + " :No such nick\r\n";
+        std::string error = ":ft_irc 401 " + client.getNickname() + " " + nickname + " :No such nick";
         sendToClient(client.getFd(), error);
         return;
     }
@@ -67,7 +67,7 @@ void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
                           "@localhost KICK " +
                           channelName + " " +
                           target->getNickname() +
-                          " :Kicked from channel\r\n";
+                          " :Kicked from channel";
 
     channel.broadcast(kickMsg, -1);
 

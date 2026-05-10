@@ -87,7 +87,7 @@ void Server::joinCommand(Client &client, const std::vector<std::string> &tokens)
 {
 	if (tokens.size() < 2)
 	{
-		sendToClient(client.getFd(), "461 JOIN :Not enough parameters");
+		sendToClient(client.getFd(), ":ft_irc 461 JOIN :Not enough parameters");
 		return;
 	}
 	std::vector<std::string> channels = split(tokens[1], ',');
