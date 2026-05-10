@@ -1,4 +1,4 @@
-#include "Server.hpp"
+#include "../server/Server.hpp"
 
 static void confirmRegistration(Client &client, int fd)
 {

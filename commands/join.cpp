@@ -1,4 +1,4 @@
-#include "join.hpp"
+#include "../server/Server.hpp"
 
 std::vector<std::string> split(const std::string &str, char delimiter)
 {
@@ -52,8 +52,6 @@ void Server::joinSingleChannel(Client &client,
 		sendToClient(client.getFd(), err);
 		return;
 	}
-	cout << channel.getKey() << endl;
-	cout << key << endl;
 	if (channel.hasKey() && channel.getKey() != key)
 	{
 		sendToClient(client.getFd(), ":ft_irc 475 " + client.getNickname() + " " + channelName + " :Cannot join channel (+k)");

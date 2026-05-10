@@ -1,5 +1,4 @@
 #include "Server.hpp"
-#include "../join/join.hpp"
 
 Server::Server(string port, string password)
 {
@@ -155,7 +154,7 @@ void Server::parseCommand(int fd, const string &line)
         }
         cmd.push_back(word);
     }
-    executeCommand(fd, cmd, line);
+    executeCommand(fd, cmd);
 }
 
 void Server::sendToClient(int fd, string msg)
@@ -165,7 +164,7 @@ void Server::sendToClient(int fd, string msg)
         throw runtime_error("send: can't send msg to client");
 }
 
-void Server::executeCommand(int fd, vector<string> &cmd, string line)
+void Server::executeCommand(int fd, vector<string> &cmd)
 {
     if (cmd.empty())
         return;
@@ -176,6 +175,7 @@ void Server::executeCommand(int fd, vector<string> &cmd, string line)
     else if (cmd[0] == "PING") handlePING(fd, cmd);
     else if (cmd[0] == "QUIT") handleQUIT(fd, cmd);
     else if (clients[fd].isAuthenticated())
+    {
         if (cmd[0] == "WHOIS") handleWHOIS(fd, cmd);
         else if (cmd[0] == "PRIVMSG") handleprvmsg(fd, cmd);
         else if (cmd[0] == "JOIN") joinCommand(clients[fd], cmd);
@@ -183,6 +183,7 @@ void Server::executeCommand(int fd, vector<string> &cmd, string line)
         else if (cmd[0] == "TOPIC") handleTopic(fd, cmd);
         else if (cmd[0] == "INVITE") inviteCommand(clients[fd], cmd);
         else if (cmd[0] == "KICK") kickCommand(clients[fd], cmd);
+    }
 }
 
 Client *Server::getClientByNick(const string &nick)

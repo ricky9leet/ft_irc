@@ -18,8 +18,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <signal.h>
-#include "../channel/Channel.hpp"
-#include "../join/join.hpp"
+#include "Channel.hpp"
 
 using namespace std;
 
@@ -53,7 +52,7 @@ class Server {
 		void		acceptClient(vector<pollfd>& fds);
 		void    	handleClient(int fd);
 		void		removeClient(int fd);
-		void		executeCommand(int fd, vector<string> &cmd, string line);
+		void		executeCommand(int fd, vector<string> &cmd);
 		void		parseCommand(int fd, const std::string& line);
 		static void	sendToClient(int fd, std::string msg);
 		

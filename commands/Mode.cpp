@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   Mode.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
+/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/30 15:18:10 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/05/10 15:23:33 by iltellat         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "Server.hpp"
+#include "../server/Server.hpp"
 #include "Errors.hpp"
 
 void Server::handleMode(int fd, std::vector<std::string> &param)
@@ -49,7 +49,7 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     }
 
     std::string modeStr = param[2];
-    int paramIdx = 3;
+    size_t paramIdx = 3;
     bool mode = true;
     bool lastMode = true;
     std::string appliyedModes;

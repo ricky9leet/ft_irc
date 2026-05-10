@@ -41,14 +41,14 @@ Client &Client::operator=(const Client &other)
     return (*this);
 }
 
-const int Client::getFd() const { return (fd); }
+int Client::getFd() const { return (fd); }
 
-const string Client::getNickname() const { return (nickname); }
+string Client::getNickname() const { return (nickname); }
 
 string &Client::getBuff() { return (buff); }
 
-const string Client::getUsername() const { return (user_name); }
-const string Client::getRealname() const { return (real_name); }
+string Client::getUsername() const { return (user_name); }
+string Client::getRealname() const { return (real_name); }
 
 void Client::setNickname(string nickname) { this->nickname = nickname; }
 

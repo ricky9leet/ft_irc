@@ -1,6 +1,6 @@
 CPP = c++
 RM = rm -f
-CFLAGS = #-Wall -Wextra -Werror -std=c++98
+CFLAGS = -Wall -Wextra -Werror -std=c++98
 CPPFLAGS = -I../server
 NAME = ircbot
 SRC = main.cpp Bot.cpp

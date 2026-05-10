@@ -1,4 +1,4 @@
-#include "kick.hpp"
+#include "../server/Server.hpp"
 
 void Server::kickCommand(Client& client, const std::vector<std::string>& tokens)
 {

@@ -1,9 +1,9 @@
 #include "Channel.hpp"
-#include "../server/Client.hpp"
-#include "../server/Server.hpp"
+#include "Client.hpp"
+#include "Server.hpp"
 
 Channel::Channel(const std::string& name) : _name(name), topicRestricted(false),
-isInviteOnly(false), userLimit(0) {}
+userLimit(0), isInviteOnly(false) {}
 
 const std::string& Channel::getName() const
 {
@@ -53,8 +53,6 @@ void Channel::broadcast(const std::string& message, int senderFd)
 
         if (fd != senderFd)
             Server::sendToClient(fd, message);
-
-        cout << "Sent to : " << it->second.getNickname() << endl;
         ++it;
     }
 }

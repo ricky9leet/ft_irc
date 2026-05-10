@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   Topic.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
+/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 16:31:45 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/04/27 16:25:27 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/05/10 14:08:56 by iltellat         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "Server.hpp"
+#include "../server/Server.hpp"
 #include "Errors.hpp"
 
 void Server::handleTopic(int fd, std::vector<std::string> &param)

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   privatemsg.cpp                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
+/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/15 16:01:07 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/05/04 16:47:14 by hnemmass         ###   ########.fr       */
+/*   Updated: 2026/05/10 15:23:58 by iltellat         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,15 +14,15 @@
 #include <vector>
 #include <sys/socket.h>
 #include "Errors.hpp"
-#include "../channel/Channel.hpp"
-#include "Server.hpp"
+#include "../server/Channel.hpp"
+#include "../server/Server.hpp"
 
 std::vector<std::string> splitUsers(std::string s)
 {
 	std::string str;
 	std::vector<std::string> result;
 
-	for(int i = 0; i < s.length(); i++)
+	for(size_t i = 0; i < s.length(); i++)
 	{
 		if (s[i] == ',')
 		{
@@ -40,7 +40,7 @@ std::string Server::splitMsg(std::string &line)
 {
 	std::string msg;
 
-	for(int i = 0; i < line.length(); i++)
+	for(size_t i = 0; i < line.length(); i++)
 	{
 		if (line[i] == ':')
 		{

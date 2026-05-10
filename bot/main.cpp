@@ -17,8 +17,8 @@ int main(int ac, char **av)
     }
     try
     {
-        signal(SIGINT, signal_handler);
-        signal(SIGQUIT, SIG_IGN);
+        // signal(SIGINT, signal_handler);
+        // signal(SIGQUIT, SIG_IGN);
         Bot bot(av[1], av[2], av[3], av[4], av[5]);
         bot.run();
     }

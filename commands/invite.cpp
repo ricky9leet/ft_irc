@@ -1,4 +1,4 @@
-#include "invite.hpp"
+#include "../server/Server.hpp"
 
 void Server::inviteCommand(Client& client, const std::vector<std::string>& tokens)
 {

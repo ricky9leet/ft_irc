@@ -15,18 +15,16 @@ private:
     std::map<int, Client> _clients;
     std::map<int, Client> _operators;
     std::map<int, Client*> _invitedClients;
-
-
     std::string topic;
     std::string key;
     bool topicRestricted;
     int members;
     int userLimit;
+    bool isInviteOnly;
     
 public:
     Channel(const std::string& name);
     Channel() {}
-    bool isInviteOnly;
 
     const std::string& getName() const;
 

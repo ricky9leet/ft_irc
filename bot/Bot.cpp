@@ -12,7 +12,7 @@ Bot::Bot(string host, string port, string pass,
     this->channel = "#" + channel;
     this->joined = false;
     cout << "Bot created with nick: " << nick << endl;
-    //jokes init
+    
     jokes.push_back("Wahed mcha ltbib, gal lih: doctor kanhlem kol lila b lmakla. Gal lih: ghir n3ess chba3an.");
     jokes.push_back("Wahed swlato mo: wach qriti? Gal liha: qrit message dyalk f WhatsApp.");
     jokes.push_back("Ostad swel tlemid: chno asra3 haja f l3alam? Gal lih: connexion");
@@ -32,8 +32,6 @@ Bot::~Bot()
     cout << "Bot shutting down..." << endl;
 }
 
-bool Bot::is_bot_command(const string &msg) const { return !msg.empty() && msg[0] == '!'; }
-
 void Bot::connect_to_server()
 {
     struct hostent *hst;
@@ -41,18 +39,15 @@ void Bot::connect_to_server()
     fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) throw runtime_error("socket: can't create socket");
 
-    if (fcntl(fd, F_SETFL, O_NONBLOCK) < 0)
-        throw runtime_error("fcntl: can't set non blocking mode");
-
-    struct sockaddr_in sa = {};
-    sa.sin_family = AF_INET;
-    sa.sin_port = htons(port);
+    struct sockaddr_in addr;
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
 
     if (!(hst = gethostbyname(host.c_str())))
         throw runtime_error("gethostbyname: lookup failed");
-    memcpy(&sa.sin_addr, hst->h_addr_list[0], hst->h_length);
+    memcpy(&addr.sin_addr, hst->h_addr_list[0], hst->h_length);
 
-    if (connect(fd, (struct sockaddr*)&sa, sizeof(sa)) < 0)
+    if (connect(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0)
         throw runtime_error("connect: can't connect");
 }
 
@@ -61,6 +56,11 @@ void Bot::sendToServer(const string &line)
     string out = line + "\r\n";
     if (send(fd, out.c_str(), out.size(), 0) < 0)
         throw runtime_error("send failed");
+}
+
+void Bot::send_to_target(const string &target, const string &message)
+{
+    sendToServer("PRIVMSG " + target + " :" + message);
 }
 
 void Bot::register_bot()
@@ -96,27 +96,15 @@ void Bot::run()
     }
 }
 
-string Bot::extract_nick(const string &prefix) const
-{
-    size_t bang = prefix.find('!');
-    if (bang == string::npos)
-        return prefix;
-    return prefix.substr(0, bang);
-}
-
 void Bot::parse_line(const string &line)
 {
-    cout << "[BOT] << " << line << endl;
-
+    string cmd, target, prefix;
+    cout << "[" + nickname + "] << " << line << endl;
+    
     if (line.empty())
         return;
-
-    if (line.compare(0, 6, "PING :") == 0)
-        return sendToServer("PONG :" + line.substr(6));
     
     istringstream iss(line);
-    string prefix, cmd, target, message, sender, reply_target;
-
     if (line[0] == ':')
         iss >> prefix;
 
@@ -124,41 +112,22 @@ void Bot::parse_line(const string &line)
     if (cmd.empty())
         return;
 
-    if (!prefix.empty() && prefix[0] == ':')
-        prefix.erase(0, 1);
-
     if (cmd == "001" && !joined)
     {
         sendToServer("JOIN " + channel);
         joined = true;
         return;
     }
-
-    if (cmd != "PRIVMSG")
-        return;
-
-    iss >> target;
-    if (target.empty())
-        return;
-
-    getline(iss, message);
-    if (!message.empty() && message[0] == ' ')
-        message.erase(0, 1);
-    if (!message.empty() && message[0] == ':')
-        message.erase(0, 1);
-
-    if (!is_bot_command(message))
-        return;
-
-    sender = extract_nick(prefix);
-    reply_target = (target == getNickname()) ? sender : target;
-
-    process_command(reply_target, message);
-}
-
-void Bot::send_to_target(const string &target, const string &message)
-{
-    sendToServer("PRIVMSG " + target + " :" + message);
+    else if (cmd == "PRIVMSG")
+    {
+        iss >> target;
+        if (target != channel)
+            return;
+        size_t pos = line.find(" :");
+        if (pos == string::npos)
+            return ;
+        process_command(channel, line.substr(pos + 2));
+    }
 }
 
 void Bot::process_command(const string &target,
@@ -177,8 +146,6 @@ void Bot::process_command(const string &target,
         handleTime(target);
     else if (cmd_name == "info")
         handleInfo(target, args);
-    else if (cmd_name == "ping")
-        handlePing(target);
     else if (cmd_name == "joke")
         handleJoke(target);
     else
@@ -187,7 +154,7 @@ void Bot::process_command(const string &target,
 
 void Bot::handleHelp(const string &target)
 {
-    send_to_target(target, "Commands: !help, !time, !info <nick>, !ping");
+    send_to_target(target, "Commands: !help, !time, !info <nick>, !joke");
 }
 
 void Bot::handleJoke(const string &target)
@@ -209,14 +176,6 @@ void Bot::handleTime(const string &target)
 void Bot::handleInfo(const string &target, const string &nick)
 {
     if (nick.empty())
-    {
-        send_to_target(target, "Usage: !info <nick>");
-        return;
-    }
+        return send_to_target(target, "Usage: !info <nick>");
     send_to_target(target, "External bot cannot query user profiles directly in this server version.");
-}
-
-void Bot::handlePing(const string &target)
-{
-    send_to_target(target, "Pong!");
 }

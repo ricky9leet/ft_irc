@@ -1,5 +1,5 @@
-#include "Server.hpp"
-#include "Client.hpp"
+#include "server/Server.hpp"
+#include "server/Client.hpp"
 
 void signal_handler(int signum)
 {

@@ -1,11 +1,12 @@
 CPP     = c++
 RM      = rm -rf
-FLAGS   = -g3 -O0 #-fsanitize=address #-Wall -Wextra -Werror -std=c++98
-SRC     = main.cpp Server.cpp Client.cpp authentication.cpp privatemsg.cpp Topic.cpp\
-		../join/join.cpp ../channel/Channel.cpp Mode.cpp ../invite/invite.cpp ../kick/kick.cpp
+FLAGS   = -Wall -Wextra -Werror -std=c++98
+SRC     = main.cpp server/Channel.cpp server/Client.cpp server/Server.cpp \
+		  commands/Mode.cpp commands/Topic.cpp commands/authenticator.cpp commands/invite.cpp commands/join.cpp commands/kick.cpp commands/privatemsg.cpp \
+
 OBJ     = $(SRC:.cpp=.o)
 NAME    = ircserv
-HEADERS = Server.hpp Client.hpp Errors.hpp ../channel/Channel.hpp ../invite/invite.hpp ../kick/kick.hpp
+HEADERS = server/Server.hpp server/Client.hpp commands/Errors.hpp server/Channel.hpp
 
 all: $(NAME)
 
@@ -23,4 +24,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re bot
