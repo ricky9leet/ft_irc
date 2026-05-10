@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Topic.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 16:31:45 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/05/10 14:08:56 by iltellat         ###   ########.fr       */
+/*   Updated: 2026/05/10 17:23:14 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ void Server::handleTopic(int fd, std::vector<std::string> &param)
         if (_channels[param[1]].getTopic().empty())
             sendToClient(fd, ":ft_irc 331 " + clients[fd].getNickname() + " " + param[1] + " " + RPL_NOTOPIC);
         else
-            sendToClient(fd, _channels[param[1]].getTopic());
+            sendToClient(fd, ":ft_irc 332 " + clients[fd].getNickname() + " " + param[1] + " :" + _channels[param[1]].getTopic());
         return ;
     }
     
