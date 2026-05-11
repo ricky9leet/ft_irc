@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Mode.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: iltellat <iltellat@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: hnemmass <hnemmass@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 22:27:17 by hnemmass          #+#    #+#             */
-/*   Updated: 2026/05/10 15:23:33 by iltellat         ###   ########.fr       */
+/*   Updated: 2026/05/11 16:07:18 by hnemmass         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,12 @@ void Server::handleMode(int fd, std::vector<std::string> &param)
     }
 
     if (param[1][0] != '#')
-        return;
+	{
+		if (param[1] == clients[fd].getNickname())
+        	return;
+        sendToClient(fd, ":ft_irc 502 " + clients[fd].getNickname() + " :Cant change mode for other users");
+		return;
+	}
     
     if (!_channels.count(param[1]))
     {

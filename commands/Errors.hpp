@@ -1,15 +1,12 @@
 #pragma once
 
-//<> needs to be replaced 
 //privmsg errors
 #define ERR_NORECIPIENT ":No recipient given (PRIVMSG)"
 #define ERR_NOTEXTTOSEND ":No text to send"
 #define ERR_CANNOTSENDTOCHAN ":Cannot send to channel"
-#define ERR_WILDTOPLEVEL "<mask> :Wildcard in toplevel domain"
+#define ERR_WILDTOPLEVEL ":Wildcard in toplevel domain"
 #define ERR_NOSUCHNICK ":No such nick/channel"
-#define RPL_AWAY "<nick> :<away message>"
-#define ERR_NOTOPLEVEL "<mask> :No toplevel domain specified"
-#define ERR_TOOMANYTARGETS "<target> :Duplicate recipients. No message \ delivered"
+#define ERR_NOTOPLEVEL ":No toplevel domain specified"
 
 //topic errors
 #define ERR_NEEDMOREPARAMS ":Not enough parameters"
@@ -19,4 +16,4 @@
 #define ERR_NOSUCHCHANNEL ":No such channel"
 
 //mode errors
-#define ERR_UNKNOWNMODE "<char> :is unknown mode char to me"
+#define ERR_UNKNOWNMODE ":is unknown mode char to me"
